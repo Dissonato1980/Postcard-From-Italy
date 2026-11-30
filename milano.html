@@ -462,35 +462,35 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
 
   /* ---------- Milan: 5 vertical stages (18 columns): hordes enter from the TOP and leave at the BOTTOM ---------- */
   /* San Siro geometry (cell units): outer oval = stands, inner oval = pitch. The stadium is small: a wide buildable margin surrounds it. */
-  var SS = { cx: 9, cy: 11.5, hxo: 6.4, hyo: 8.6, rdo: 2.3, hxi: 5.3, hyi: 7.5, rdi: 1.5 };
+  var SS = { cx: 9, cy: 12, hxo: 5.0, hyo: 7.9, rdo: 1.8, hxi: 4.0, hyi: 6.9, rdi: 1.1 };
   /* rounded rectangle test (continuous cell coords): true when inside */
   function ssIn(x, y, hx, hy, rd) {
     var qx = Math.abs(x - SS.cx) - (hx - rd), qy = Math.abs(y - SS.cy) - (hy - rd);
     return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rd <= 0;
   }
-  var SS_PLATS = [[11, 16], [5, 16], [12, 11], [9, 13], [6, 12], [12, 8], [9, 10], [5, 8], [12, 5], [5, 5]];
+  var SS_PLATS = [[7, 7], [10, 7], [5, 9], [12, 9], [7, 15], [10, 15]];
   /* the 11 ramp towers (cell-space centres; big ones at the corners) */
   var SS_TOWERS = [
-    { x: 3.1, y: 3.5, s: 1 }, { x: 14.9, y: 3.5, s: 1 }, { x: 3.1, y: 19.5, s: 1 }, { x: 14.9, y: 19.5, s: 1 },
-    { x: 2.45, y: 7.2, s: 0.62 }, { x: 2.45, y: 11.5, s: 0.62 }, { x: 2.45, y: 15.8, s: 0.62 },
-    { x: 15.55, y: 7.2, s: 0.62 }, { x: 15.55, y: 11.5, s: 0.62 }, { x: 15.55, y: 15.8, s: 0.62 },
-    { x: 9.0, y: 2.4, s: 0.62 }
+    { x: 4.3, y: 4.5, s: 1 }, { x: 13.7, y: 4.5, s: 1 }, { x: 4.3, y: 19.5, s: 1 }, { x: 13.7, y: 19.5, s: 1 },
+    { x: 4.35, y: 9.0, s: 0.62 }, { x: 4.35, y: 12.0, s: 0.62 }, { x: 4.35, y: 15.0, s: 0.62 },
+    { x: 13.65, y: 9.0, s: 0.62 }, { x: 13.65, y: 12.0, s: 0.62 }, { x: 13.65, y: 15.0, s: 0.62 },
+    { x: 9.0, y: 4.2, s: 0.62 }
   ];
   function ssIsPlat(c, r) { for (var i = 0; i < SS_PLATS.length; i++) if (SS_PLATS[i][0] === c && SS_PLATS[i][1] === r) return true; return false; }
   var SSP = [
-    [[1,-1],[1,9],[5,9],[9,11.5],[12,15],[12,18],[9.5,18.5],[9.5,21]],
-    [[16,-1],[16,9],[12,9],[9,11.5],[6,15],[6,18],[8.5,18.5],[8.5,21]],
-    [[6,-1],[6,4],[4,4],[4,17],[8,17.5],[8,21]],
-    [[11,-1],[11,4],[13,4],[13,17],[10,17.5],[10,21]]
+    [[1,-1],[1,23],[7.5,23]],
+    [[16,-1],[16,23],[10.5,23]],
+    [[6,-1],[6,7],[9,10],[11,13],[11,18],[9.5,20],[9.5,24.6]],
+    [[11,-1],[11,7],[8,10],[6,13],[6,18],[8.5,20],[8.5,24.6]]
   ];
-  function ssTrees() { return [[0, 0], [17, 0], [0, 22], [17, 22], [2, 1], [15, 1], [2, 21], [15, 21]]; }
+  function ssTrees() { return [[0, 0], [17, 0], [17, 24], [3, 1], [14, 1]]; }
   function ssBlocks() {
     var out = [], c, r;
-    for (r = 0; r < 23; r++) for (c = 0; c < 18; c++) {
-      if (c >= 7 && c <= 10 && r >= 20) continue;
+    for (r = 0; r < 25; r++) for (c = 0; c < 18; c++) {
+      if (c >= 7 && c <= 10 && r >= 21) continue;
       if (ssIn(c + 0.5, r + 0.5, SS.hxo, SS.hyo, SS.rdo)) {
         if (!ssIn(c + 0.5, r + 0.5, SS.hxi, SS.hyi, SS.rdi)) out.push({ c: c, r: r, w: 1, h: 1, stand: 1 });
-        else if (!ssIsPlat(c, r)) out.push({ c: c, r: r, w: 1, h: 1, fieldb: 1 });
+        /* the pitch is buildable (except under the roads) */
       }
     }
     SS_TOWERS.forEach(function (t) {
@@ -556,18 +556,17 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
       ]
     },
     {
-      id: 'sansiro', name: 'San Siro', diff: 'Very hard', cols: 18, rows: 23, crowd: true,
-      hint: 'Four roads come down to San Siro. Two cross the pitch, two run around it, and all meet in the tunnel. Build around the stadium: only a few towers fit on the pitch!',
+      id: 'sansiro', name: 'San Siro', diff: 'Very hard', cols: 18, rows: 25, crowd: true,
+      hint: 'Four roads come down to San Siro. Two cross the pitch, two run around it, and all meet in the tunnel. Build on the square outside or right on the pitch!',
       rules: { money: 260, lives: 25, waves: 19, hpGrowth: 0.15, hpMul: 1.7, countMul: 1.2, tourMul: 0.6, speedMul: 1.2, gapMul: 0.95, tram: { from: 5, every: 4 } },
-      paths: ssPaths, paint: paintSS, deco: [[17, 22]],
-      tram: [[1, 19], [1, 22]],
-      goals: [{ key: 'tunnel', name: 'Locker Room Tunnel', c: 7, r: 20, w: 4, h: 3 }],
+      paths: ssPaths, paint: paintSS, deco: [[0, 24]],
+      goals: [{ key: 'tunnel', name: 'Locker Room Tunnel', c: 7, r: 22, w: 4, h: 3 }],
       trees: ssTrees(),
       blocks: ssBlocks(),
       monuments: [
         { key: 'tabellone', name: 'Scoreboard', c: 8, r: 5, w: 3, h: 2, hp: 300, reward: 80, penalty: 3 },
-        { key: 'panchina', name: 'Dugout', c: 11, r: 13, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
-        { key: 'porta', name: 'Goal', c: 8, r: 15, w: 2, h: 1, hp: 320, reward: 85, penalty: 3 }
+        { key: 'panchina', name: 'Dugout', c: 8, r: 13, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'porta', name: 'Goal', c: 8, r: 17, w: 2, h: 1, hp: 320, reward: 85, penalty: 3 }
       ]
     },
     {
@@ -1378,7 +1377,8 @@ var SPR = (function () {
      Stornellatore (sound) ignores bodywork; the Vigile deals no damage. One entry per tier (small, medium, big). */
   var ARM = {
     piccione:   [{ suppli: 1.3 }, { suppli: 1.3 }, { suppli: 1.2 }],
-    auto:       [{}, { suppli: 0.7, gladiatore: 0.9 }, { suppli: 0.5, gladiatore: 0.8 }],
+    auto:       [{ tassista: 1.2 }, { suppli: 0.7, gladiatore: 0.9, tassista: 1.4 }, { suppli: 0.5, gladiatore: 0.8, tassista: 1.5 }],
+    tram:       [{ tassista: 1.5 }, { tassista: 1.5 }, { tassista: 1.5 }],
     cinghiale:  [{ gladiatore: 1.15 }, { gladiatore: 1.15 }, { gladiatore: 1.1 }],
     writer:     [{ suppli: 1.15 }, { suppli: 1.15 }, { suppli: 1.1 }],
     centurione: [{}, {}, {}],
@@ -1826,22 +1826,43 @@ var SPRT = (function () {
     var k = l === 1 ? 1 : l === 2 ? 1.07 : 1.16, sl = slashAmt(p);
     plinth(g, l);
     g.save(); g.scale(k, k);
-    var fur = l === 3 ? '#d9a864' : '#8a5a36';
-    fp(g, [[-9, -26], [9, -26], [15, -3], [-15, -3]], fur, 1.7);
-    for (var i = 0; i < 6; i++) fc(g, -12 + i * 4.8, -3.6 + (i % 2) * 1.2, 3.4, l === 3 ? '#e8c284' : '#a06a40', 0.9);
-    if (l === 3) { [[-6, -14], [4, -20], [8, -10], [-9, -22], [0, -8]].forEach(function (c) { fc(g, c[0], c[1], 1.8, '#3a2c22', 0); }); }
-    fp(g, [[-9, -26], [-4, -23], [0, -26], [4, -23], [9, -26], [7, -30], [-7, -30]], l === 3 ? '#f4dcae' : '#b27a4c', 1.2);
+    var coat = l === 1 ? '#c99a62' : l === 2 ? '#6e4a2e' : '#f1e6cf', coatD = l === 1 ? '#a67a46' : l === 2 ? '#553620' : '#d9c9a6';
+    var hair = l === 1 ? '#c9bcd9' : l === 2 ? '#d8c07a' : '#efe3b6', hairD = l === 1 ? '#a89cbb' : l === 2 ? '#b89e58' : '#d6c68f';
+    /* legs with heels */
+    ln(g, -3.4, -10, -3.6, -2.6, 2, SKIN); ln(g, 3.4, -10, 3.6, -2.6, 2, SKIN);
+    fe(g, -4.4, -1.8, 3, 1.5, l === 3 ? '#b8222c' : '#2a2226', 1); fe(g, 4.4, -1.8, 3, 1.5, l === 3 ? '#b8222c' : '#2a2226', 1);
+    /* coat: knee length, a bit flared */
+    fp(g, [[-8, -27], [8, -27], [12, -9], [-12, -9]], coat, 1.6);
+    if (l === 1) { fr(g, -9.5, -18, 19, 2.4, coatD, 0.9); fc(g, 0, -16.8, 1.4, '#e8b84a', 0.7); ln(g, 0, -26, 0, -10, 0.6, coatD); fc(g, -2, -22, 0.9, coatD, 0); fc(g, -2, -13, 0.9, coatD, 0); }
+    else { for (var i = 0; i < 7; i++) fc(g, -10.5 + i * 3.5, -9.6 + (i % 2) * 0.8, 2.3, coatD, 0.7); ln(g, -5, -24, -6.5, -12, 0.9, coatD); ln(g, 5, -24, 6.5, -12, 0.9, coatD); }
+    /* fur collar (levels 2-3) or silk foulard (level 1) */
+    if (l >= 2) { fe(g, 0, -27, 9.5, 3.6, coatD, 1.3); for (var j = 0; j < 6; j++) fc(g, -7.5 + j * 3, -27.6 + (j % 2) * 1.2, 2.2, l === 3 ? '#ffffff' : '#8a6040', 0.6); }
+    else { fp(g, [[-6, -28], [6, -28], [2.5, -23], [0, -21], [-2.5, -23]], '#2f7fb8', 1.1); ln(g, -2, -26, 2, -24, 0.7, '#f2c230'); }
+    /* pearl necklace */
+    var np = l === 3 ? 9 : 7, pr = l === 3 ? 1.35 : 1.05;
+    for (var q = 0; q < np; q++) { var a = Math.PI * (0.15 + 0.7 * q / (np - 1)); fc(g, Math.cos(a) * 5.2, -29.4 + Math.sin(a) * 2.8, pr, '#fbf8ee', 0.5); }
+    /* rigid handbag on the left forearm */
+    ln(g, -7, -24, -12, -16, 2.6, coat);
+    var bag = l === 1 ? '#7a4a2a' : l === 2 ? '#1f1f26' : '#c0263a';
+    g.strokeStyle = OUT; g.lineWidth = 1.2; g.beginPath(); g.arc(-15, -15.5, 3.4, Math.PI, 0); g.stroke();
+    rr(g, -20, -15, 10, 8, 2, bag, 1.3); fr(g, -16, -13.6, 2, 1.6, '#e8b84a', 0.6);
+    /* head: round face, teased-up "cotonata" hair helmet */
     face(g, 0, -34, 6.2);
-    fe(g, 0, -41.5, 8.2, 5, l === 3 ? '#f4f4f4' : '#e6dcf0', 1.3); fc(g, -4, -45, 3.4, l === 3 ? '#f4f4f4' : '#e6dcf0', 1); fc(g, 4, -45, 3.4, l === 3 ? '#f4f4f4' : '#e6dcf0', 1);
-    g.strokeStyle = '#fbf8ee'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, -28.6, 5.4, 0.25, Math.PI - 0.25); g.stroke();
-    if (l >= 2) { fe(g, -2, -34.8, 3, 2.1, '#1f1f26', 0.8); fe(g, 4, -34.8, 3, 2.1, '#1f1f26', 0.8); ln(g, 0.8, -34.8, 1.4, -34.8, 0.8, '#1f1f26'); }
-    ln(g, -4, -31, 4, -31, 1.3, '#c2415a');
-    if (l >= 2) { rr(g, -22, -18, 10, 9, 2, l === 3 ? '#25252f' : '#6b4a2a', 1.3); ln(g, -19, -18, -17, -23, 1.2, '#e8b84a'); }
-    g.save(); g.translate(8, -19); g.rotate(sl); g.translate(-8, 19);
-    ln(g, 7, -21, 10, -18, 3.2, fur);
-    ln(g, 9, -17, 16, -42, 3, l === 3 ? '#e8b84a' : '#6b4a2a');
-    fc(g, 16.5, -43.5, 3.1, l === 3 ? '#e8b84a' : '#8a5a36', 1.2);
-    if (l === 3) { fc(g, 16.5, -43.5, 1.2, '#d6403a', 0); }
+    fe(g, 0, -40.5, 9.2, 6, hair, 1.3);
+    fc(g, -7.6, -35.5, 3.1, hair, 1.1); fc(g, 7.6, -35.5, 3.1, hair, 1.1);
+    fe(g, 0, -38.4, 6.6, 2.4, hair, 0);
+    g.strokeStyle = hairD; g.lineWidth = 1; g.beginPath(); g.arc(-3, -42, 3, 3.6, 5.6); g.stroke(); g.beginPath(); g.arc(3.5, -42.5, 3, 3.9, 5.9); g.stroke();
+    fc(g, -6.4, -31.8, 1, '#fbf8ee', 0.5); fc(g, 6.4, -31.8, 1, '#fbf8ee', 0.5);
+    if (l >= 2) { fe(g, -2.4, -34.6, 2.8, 2, '#1f1f26', 0.8); fe(g, 2.4, -34.6, 2.8, 2, '#1f1f26', 0.8); ln(g, -0.2, -34.8, 0.2, -34.8, 0.6, '#1f1f26'); }
+    ln(g, -1.8, -30.9, 1.8, -30.9, 1.2, '#c2415a');
+    /* short walking cane with a crook handle, swung from the right hand */
+    g.save(); g.translate(9, -18); g.rotate(sl * 1.3); g.translate(-9, 18);
+    ln(g, 7, -24, 10, -18, 2.6, coat);
+    var cane = l === 3 ? '#2a1d16' : '#6b4a2a', grip = l === 3 ? '#e8b84a' : cane;
+    ln(g, 12, -17, 15, -1, 2.2, cane);
+    g.lineCap = 'round'; g.strokeStyle = OUT; g.lineWidth = 4.6; g.beginPath(); g.arc(9.4, -17.4, 2.8, Math.PI * 1.05, Math.PI * 0.05, false); g.stroke();
+    g.strokeStyle = grip; g.lineWidth = 2.2; g.beginPath(); g.arc(9.4, -17.4, 2.8, Math.PI * 1.05, Math.PI * 0.05, false); g.stroke();
+    fc(g, 15.1, -0.8, 1.4, '#1f1f26', 0.6);
     g.restore();
     g.restore();
   }
@@ -1906,7 +1927,41 @@ var SPRT = (function () {
   function drawTifosoM(g, l, p, t) { tifoso(g, l, p, t, { a: '#d6203a', b: '#15151c', scarfA: '#d6203a', scarfB: '#15151c', smoke: '#e0443a' }); }
   function drawTifosoI(g, l, p, t) { tifoso(g, l, p, t, { a: '#2a5fc0', b: '#15151c', scarfA: '#2a5fc0', scarfB: '#15151c', smoke: '#4a8ae8' }); }
 
-  return { draw: [drawBarista, drawSciura, drawVigile, drawNonna, drawTifosoM, drawTifosoI] };
+  /* ---------- 7. Tassista (Milan taxi driver: horn blasts, anti-armor) ---------- */
+  function drawTassista(g, l, p, t) {
+    var k = l === 1 ? 1 : l === 2 ? 1.07 : 1.16, pu = pulse(p);
+    plinth(g, l);
+    g.save(); g.scale(k, k);
+    var shirt = '#e9eef6', jacket = l === 1 ? '#3b4a5e' : l === 2 ? '#2a2226' : '#1c1c22', pants = '#2f3644';
+    ln(g, -4, -12, -4.5, -3, 3.2, pants); ln(g, 4, -12, 4.5, -3, 3.2, pants);
+    fe(g, -5.2, -2, 3.4, 1.7, '#1f1f26', 1); fe(g, 5.2, -2, 3.4, 1.7, '#1f1f26', 1);
+    /* round belly, shirt and jacket/vest */
+    fe(g, 0, -18, 10.5, 9.5, shirt, 1.6);
+    if (l === 1) { fp(g, [[-10, -24], [-5, -26], [-3, -11], [-9, -12]], jacket, 1.2); fp(g, [[10, -24], [5, -26], [3, -11], [9, -12]], jacket, 1.2); }
+    else { fp(g, [[-11, -24], [-5, -27], [-3.5, -10], [-11, -11]], jacket, 1.3); fp(g, [[11, -24], [5, -27], [3.5, -10], [11, -11]], jacket, 1.3); ln(g, -5, -26, -2.5, -20, 0.8, '#55505a'); ln(g, 5, -26, 2.5, -20, 0.8, '#55505a'); }
+    if (l === 3) { g.strokeStyle = '#e8b84a'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, -26.5, 4.5, 0.3, Math.PI - 0.3); g.stroke(); fc(g, 0, -22.4, 1.5, '#e8b84a', 0.6); }
+    /* left arm resting, right arm with the bulb horn */
+    ln(g, -9, -23, -12, -13, 2.8, l === 1 ? shirt : jacket);
+    g.save(); g.translate(9, -22); g.rotate(-0.5 - pu * 0.25);
+    ln(g, 0, 0, 7, 0, 2.8, l === 1 ? shirt : jacket);
+    var hornC = l === 3 ? '#e8b84a' : '#d8b04a';
+    fc(g, 9, 0, 3.6 + pu * -1.2, '#c0263a', 1.1);
+    fp(g, [[11, -1], [20, -4.5], [20, 4.5], [11, 1]], hornC, 1.1);
+    fe(g, 20.5, 0, 1.6, 5, hornC, 1.1);
+    g.restore();
+    /* head: big moustache, sunglasses from level 2, the TAXI roof sign as a hat */
+    face(g, 0, -34, 6.4);
+    ln(g, -4.2, -31.6, 4.2, -31.6, 1.8, '#3a2a20'); fc(g, -4.3, -31.2, 1.2, '#3a2a20', 0); fc(g, 4.3, -31.2, 1.2, '#3a2a20', 0);
+    if (l >= 2) { fe(g, -2.6, -34.6, 2.8, 2, '#1f1f26', 0.8); fe(g, 2.6, -34.6, 2.8, 2, '#1f1f26', 0.8); ln(g, -0.2, -34.8, 0.2, -34.8, 0.6, '#1f1f26'); }
+    if (l === 3) ln(g, 2.5, -30.2, 7, -28.6, 0.7, '#d9b98a');
+    fe(g, 0, -40.2, 7.4, 2.6, '#3b4a5e', 1.2);
+    rr(g, -7, -48.5, 14, 7.5, 2, l === 3 ? '#ffd23a' : '#f7f7f2', 1.3);
+    g.fillStyle = l === 3 ? '#7a4f10' : '#1f1f26'; g.font = '700 5.4px "DM Sans", sans-serif'; g.textAlign = 'center'; g.fillText('TAXI', 0, -42.9);
+    if (l === 3) { g.fillStyle = 'rgba(255,220,80,' + (0.25 + 0.2 * Math.sin(t * 5)).toFixed(2) + ')'; g.beginPath(); g.arc(0, -45, 11, 0, 6.2832); g.fill(); }
+    g.restore();
+  }
+
+  return { draw: [drawBarista, drawSciura, drawVigile, drawNonna, drawTifosoM, drawTifosoI, drawTassista] };
 })();
 
 var SND = (function () {
@@ -2211,7 +2266,7 @@ var SND = (function () {
   }
   function sfxFire(type, onObj) {
     if (type === 'suppli') sfx('suppli_lancio', 70); else if (type === 'gladiatore') sfx('gladiatore_colpo', 90);
-    else if (type === 'netturbino') { if (onObj) sfx('spugna_pulisce', 350); else sfx('suppli_lancio', 90); } else sfx('vigile_fischio', 160);
+    else if (type === 'netturbino') { if (onObj) sfx('spugna_pulisce', 350); else sfx('suppli_lancio', 90); } else if (type === 'tassista') sfx('clacson', 260); else sfx('vigile_fischio', 160);
   }
   var TOWERS = {
     suppli:     { name: 'Barista', cost: 50,  range: 100, dmg: 7,  rate: 2.6, speed: 380, color: '#f08a24', desc: 'Serves spritz at high speed. Low damage, but the splash hits nearby enemies. Great against pigeons and influencers; weak against armored businessmen. Can hit flyers',
@@ -2224,10 +2279,16 @@ var SND = (function () {
                   lv: ['Nonna', 'Nonna with Panettone', 'Matriarch'], special: 'Panettone for everyone: heals all towers and revives the fainted.' },
     stornellatore: { name: 'Milan Fan', cost: 180, range: 130, dmg: 36, rate: 0.55, speed: 0, color: '#d6203a', line: true, desc: 'Kicks a ball that bounces at random along the road. Heavy damage, ground enemies only. Hates the Inter fan: if they stand close they hurt each other',
                   lv: ['Curva Sud Kid', 'Ultras', 'Capo Ultras'], special: 'Chorus: nearby towers fire 30% faster for a while. Both fans together: Derby della Madonnina!' },
+    tassista:   { name: 'Taxi Driver', cost: 140, range: 125, dmg: 30, rate: 0.8, speed: 520, color: '#e8b84a', desc: 'Blasts his horn from afar: one target at a time, heavy damage. Strong against armored businessmen and the tram, and models cannot dodge a honk. Can hit flyers',
+                  lv: ['Taxi Driver', 'Veteran Cabbie', 'King of the Ring Road'], special: 'Night Ride: a taxi races back along the road and runs over every ground enemy.' },
     tifoso2:    { name: 'Inter Fan', cost: 180, range: 130, dmg: 36, rate: 0.55, speed: 0, color: '#2a5fc0', line: true, desc: 'Kicks a ball that bounces at random along the road. Heavy damage, ground enemies only. Hates the Milan fan: if they stand close they hurt each other',
                   lv: ['Curva Nord Kid', 'Ultras', 'Capo Ultras'], special: 'Chorus: nearby towers fire 30% faster for a while. Both fans together: Derby della Madonnina!' }
   };
-  var ORDER = ['suppli', 'gladiatore', 'vigile', 'netturbino', 'stornellatore', 'tifoso2'];
+  var ORDER = ['suppli', 'gladiatore', 'vigile', 'netturbino', 'stornellatore', 'tassista'];
+  /* sprite index of every tower type (tifoso2 is not in the wheel: the fan slot picks Milan or Inter at random) */
+  var DRAWIX = { suppli: 0, gladiatore: 1, vigile: 2, netturbino: 3, stornellatore: 4, tifoso2: 5, tassista: 6 };
+  var FAN = { name: 'Fan', desc: 'Milan or Inter? You find out only when you build: the team is picked at random. Kicks a ball that bounces along the road; two rival fans close together hurt each other, but their chorus can start the Derby della Madonnina' };
+  function fanPick(key) { if (key !== 'stornellatore') return key; var k2 = Math.random() < 0.5 ? 'stornellatore' : 'tifoso2'; flash(k2 === 'tifoso2' ? 'An Inter fan!' : 'A Milan fan!'); return k2; }
   function isFan(k) { return k === 'stornellatore' || k === 'tifoso2'; }
   var SLOWMUL = [0.75, 0.65, 0.55];
   /* Traffic Warden: pure slowdown (never a full stop). Speed multiplier = level base minus 3% per menu upgrade level, floor 35%. */
@@ -2487,7 +2548,8 @@ var SND = (function () {
     if (carryNote) setTimeout(function () { if (!over && wave === 0) flash(carryNote); }, stageIdx === 2 ? 7000 : 2200);
     renderShop(); refreshInfo(); tutStart();
     if (stageIdx === 2) setTimeout(function () { if (!over && wave === 0) flash('New tower unlocked: Vigile!'); }, 1500);
-    if (stageIdx === 1) setTimeout(function () { if (!over && wave === 0) flash('New towers unlocked: Milan Fan and Inter Fan! Keep them apart...'); }, 1500);
+    if (stageIdx === 1) setTimeout(function () { if (!over && wave === 0) flash('New tower unlocked: the Fan! Milan or Inter, you find out when you build.'); }, 1500);
+    if (stageIdx === 3) setTimeout(function () { if (!over && wave === 0) flash('New tower unlocked: Taxi Driver!'); }, 1500);
   }
   function renderStages() {
     stagesEl.innerHTML = '';
@@ -2609,8 +2671,8 @@ var SND = (function () {
   }
   /* Permanent upgrades bought with credits in the menu (localStorage 'cd-menu'.up): level 0-5 per tower,
      bonus per level as in the menu: damage % (Vigile: +0.2 s stop time instead). Same for every stage and city. */
-  var UPG = { suppli: ['milano_barista', 0.08], gladiatore: ['milano_sciura', 0.06], vigile: ['vigile', 0], netturbino: ['milano_nonna', 0.06], stornellatore: ['milano_tifoso_milan', 0.08], tifoso2: ['milano_tifoso_inter', 0.08] }, menuUp = {};
-  function loadMenuUp() { menuUp = {}; try { var m = JSON.parse(localStorage.getItem('cd-menu') || 'null'); if (m && m.up && !Array.isArray(m.up)) menuUp = m.up; } catch (e) {} }
+  var UPG = { suppli: ['milano_barista', 0.08], gladiatore: ['milano_sciura', 0.06], vigile: ['vigile', 0], netturbino: ['milano_nonna', 0.06], stornellatore: ['milano_tifoso', 0.08], tifoso2: ['milano_tifoso', 0.08], tassista: ['milano_tassista', 0.08] }, menuUp = {};
+  function loadMenuUp() { menuUp = {}; try { var m = JSON.parse(localStorage.getItem('cd-menu') || 'null'); if (m && m.up && !Array.isArray(m.up)) menuUp = m.up; } catch (e) {} if (menuUp.milano_tifoso == null) menuUp.milano_tifoso = Math.max(menuUp.milano_tifoso_milan | 0, menuUp.milano_tifoso_inter | 0); }
   function upLv(type) { var u = menuUp[UPG[type][0]] | 0; return u < 0 ? 0 : u > 5 ? 5 : u; }
 
   /* ---------- Special move: every tower charges a bar; when full a star appears above it and a tap fires the special ---------- */
@@ -2709,44 +2771,41 @@ var SND = (function () {
     if (over || !spReady(t)) return false;
     var lv = t.level, mul = 1 + 0.4 * (lv - 1), s = stats(t), ty = t.type, cand, j, ok = false;
     if (ty === 'suppli') {
+      /* a handful of ice cubes scattered over the enemies in range: damage only (slowing is the Vigile's job) */
       cand = spEnemies(t.x, t.y, s.range + 40, true);
       if (!cand.length) { flash('No enemies in range.'); return false; }
-      var tg = cand[0], bn = -1;
-      cand.forEach(function (c) { var n = spEnemies(c.x, c.y, 85, true).length; if (n > bn || (n === bn && c.d > tg.d)) { bn = n; tg = c; } });
-      if (typeof SP_BURST !== 'undefined' && !SP_BURST) {
-      var tx = tg.x, tyy = tg.y, dmg = 80 * mul;
-      spfx.push({ k: 'gball', x0: t.x, y0: t.y - 12, x1: tx, y1: tyy, t: 0, life: 0.65 });
-      later.push({ at: gclock + 0.65, fn: function () {
-        spEnemies(tx, tyy, 85, true).forEach(function (en) { spHit(en, dmg, 'suppli', lv, 0.8); });
-        spRing(tx, tyy, 20, 95, '#d6403a', 0.5, 7); spfx.push({ k: 'splat', x: tx, y: tyy, t: 0, life: 1.2 }); sfx('suppli_colpo', 0);
-      } });
-      } else {
-      var tx = tg.x, tyy = tg.y, dmg = 50 * mul, pcs = [], pi2;
-      for (pi2 = 0; pi2 < 14; pi2++) { var pa = pi2 * 2.4 + Math.random() * 0.6, pd = 45 + Math.random() * 85; pcs.push({ x: tx + Math.cos(pa) * pd, y: tyy + Math.sin(pa) * pd * 0.8, a: pa, sz: 3 + Math.random() * 2.2, c: pi2 % 4 }); }
-      spfx.push({ k: 'gball', x0: t.x, y0: t.y - 12, x1: tx, y1: tyy, t: 0, life: 0.65 });
-      later.push({ at: gclock + 0.65, fn: function () {
-        spEnemies(tx, tyy, 62, true).forEach(function (en) { spHit(en, dmg, 'suppli', lv, 0); });
-        spRing(tx, tyy, 15, 70, '#e6b45a', 0.4, 6); spfx.push({ k: 'burst', x: tx, y: tyy, pcs: pcs, t: 0, life: 0.55 }); sfx('suppli_colpo', 0);
-        later.push({ at: gclock + 0.55, fn: function () {
-          pcs.forEach(function (pc) { spEnemies(pc.x, pc.y, 30, true).forEach(function (en) { spHit(en, 17 * mul, 'suppli', lv, 0); }); spfx.push({ k: 'grain', x: pc.x, y: pc.y, t: 0, life: 0.5, c: pc.c }); });
+      var nIce = 10 + 3 * (lv - 1), iq;
+      for (iq = 0; iq < nIce; iq++) (function (q) {
+        var tgI = cand[q % cand.length], ix = tgI.x + (Math.random() - 0.5) * 50, iy = tgI.y + (Math.random() - 0.5) * 40, fl = 0.42 + Math.random() * 0.18;
+        later.push({ at: gclock + q * 0.05, fn: function () {
+          spfx.push({ k: 'ice', x0: t.x + (Math.random() - 0.5) * 8, y0: t.y - 14, x1: ix, y1: iy, t: 0, life: fl, r: Math.random() * 6 });
+          later.push({ at: gclock + fl, fn: function () {
+            spEnemies(ix, iy, 28, true).forEach(function (en) { spHit(en, 22 * mul, 'suppli', lv, 0); });
+            spfx.push({ k: 'icehit', x: ix, y: iy, t: 0, life: 0.45, r: Math.random() * 6 });
+          } });
         } });
-      } });
-      }
-      sfx('suppli_lancio', 0); ok = true;
+      })(iq);
+      flash('Ice cubes!'); sfx('suppli_lancio', 0); ok = true;
     } else if (ty === 'gladiatore') {
-      cand = spEnemies(t.x, t.y, 150, false);
+      /* Spinning Cane: a giant cane whirls through the air, lands on the road and keeps spinning there */
+      cand = spEnemies(t.x, t.y, 170, false);
       if (!cand.length) { flash('No enemies in range.'); return false; }
-      var nk = 12 + 2 * (lv - 1), kq;
-      for (kq = 0; kq < nk; kq++) (function (q) {
-        later.push({ at: gclock + q * 0.08, fn: function () {
-          var cc = spEnemies(t.x, t.y, 150, false); if (!cc.length) return;
-          var tg2 = cc[Math.floor(Math.random() * cc.length)], kx = tg2.x + (Math.random() - 0.5) * 14, ky = tg2.y + (Math.random() - 0.5) * 8;
-          spfx.push({ k: 'knife', x: kx, y: ky, t: 0, life: 0.24, a: (Math.random() - 0.5) * 0.5 });
-          later.push({ at: gclock + 0.24, fn: function () { spEnemies(kx, ky, 20, false).forEach(function (en) { spHit(en, 20 * mul, 'gladiatore', lv, 0); }); spfx.push({ k: 'nick', x: kx, y: ky, t: 0, life: 0.25 }); } });
-        } });
-      })(kq);
-      spRing(t.x, t.y, 15, 150, '#8a90b8', 0.5, 5);
-      sfx('gladiatore_colpo', 0); ok = true;
+      var tgC = cand[0], bc = -1;
+      cand.forEach(function (c) { var n = spEnemies(c.x, c.y, 60, false).length; if (n > bc) { bc = n; tgC = c; } });
+      var cx2 = tgC.x, cy2 = tgC.y, cdur = 2.5 + 0.25 * (lv - 1), crad = 46 + 4 * (lv - 1), cdmg = 16 * mul;
+      spfx.push({ k: 'cane', x0: t.x, y0: t.y - 16, x1: cx2, y1: cy2, t: 0, life: 0.5 + cdur, fly: 0.5, rad: crad, lv: lv });
+      for (var ct = 0; ct < cdur / 0.25; ct++) later.push({ at: gclock + 0.5 + ct * 0.25, fn: function () {
+        spEnemies(cx2, cy2, crad, false).forEach(function (en) { spHit(en, cdmg, 'gladiatore', lv, 0); });
+      } });
+      later.push({ at: gclock + 0.5, fn: function () { spRing(cx2, cy2, 10, crad + 10, '#8a5a36', 0.45, 6); sfx('gladiatore_colpo', 0); } });
+      flash('Spinning Cane!'); sfx('gladiatore_colpo', 0); ok = true;
+    } else if (ty === 'tassista') {
+      /* Night Ride: a taxi races backwards along the nearest road and runs over every ground enemy it meets */
+      var bpi2 = 0, bdd = 1e9, pk, sk;
+      for (pk = 0; pk < PS.length; pk++) for (sk = 0; sk < PS[pk].total; sk += 24) { var pp2 = posAt(sk, pk), dd2 = Math.hypot(pp2.x - t.x, pp2.y - t.y); if (dd2 < bdd) { bdd = dd2; bpi2 = pk; } }
+      if (!spEnemies(0, 0, 99999, false).length) { flash('No enemies on the road.'); return false; }
+      var taxi = { k: 'taxi', pi: bpi2, d: PS[bpi2].total, spd: 560, t: 0, life: PS[bpi2].total / 560 + 0.2, hitSet: [], dmg: 90 * mul, lv: lv, x: 0, y: 0, a: 0 };
+      spfx.push(taxi); sfx('clacson', 0); flash('Night Ride!'); ok = true;
     } else if (ty === 'vigile') {
       var vr = 95 + 35 * (lv - 1);
       cand = spEnemies(t.x, t.y, vr, false);
@@ -2804,6 +2863,36 @@ var SND = (function () {
         var ky = f.y - 90 * (1 - p); g.save(); g.translate(f.x, ky); g.rotate(Math.PI + f.a); g.fillStyle = '#dfe4ee'; g.beginPath(); g.moveTo(0, -12); g.lineTo(3, 2); g.lineTo(-3, 2); g.closePath(); g.fill(); g.fillStyle = '#6a3f22'; g.fillRect(-2, 2, 4, 7); g.restore();
       } else if (f.k === 'nick') {
         g.globalAlpha = 1 - p; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(f.x - 8, f.y - 8); g.lineTo(f.x + 8, f.y + 8); g.moveTo(f.x + 8, f.y - 8); g.lineTo(f.x - 8, f.y + 8); g.stroke(); g.globalAlpha = 1;
+      } else if (f.k === 'ice') {
+        var ix2 = f.x0 + (f.x1 - f.x0) * p, iy2 = f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * 60;
+        g.fillStyle = 'rgba(0,0,0,0.15)'; g.beginPath(); g.ellipse(f.x0 + (f.x1 - f.x0) * p, f.y0 + (f.y1 - f.y0) * p, 5, 2, 0, 0, TAU); g.fill();
+        g.save(); g.translate(ix2, iy2); g.rotate(f.r + p * 8); g.fillStyle = 'rgba(210,240,255,0.92)'; g.strokeStyle = '#6fa8c8'; g.lineWidth = 1.4; g.beginPath(); g.rect(-5, -5, 10, 10); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(-3.5, -3.5, 3.5, 2.2); g.restore();
+      } else if (f.k === 'icehit') {
+        g.globalAlpha = 1 - p; g.fillStyle = 'rgba(200,236,255,0.9)';
+        for (j = 0; j < 6; j++) { var ia = f.r + j * 1.05, ir = 5 + p * 22; g.save(); g.translate(f.x + Math.cos(ia) * ir, f.y + Math.sin(ia) * ir * 0.7); g.rotate(ia); g.fillRect(-2.2, -2.2, 4.4, 4.4); g.restore(); }
+        g.strokeStyle = 'rgba(150,210,240,0.8)'; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, 8 + p * 18, 0, TAU); g.stroke(); g.globalAlpha = 1;
+      } else if (f.k === 'cane') {
+        var fq = Math.min(1, f.t / f.fly), ccx = f.x0 + (f.x1 - f.x0) * fq, ccy = f.y0 + (f.y1 - f.y0) * fq - Math.sin(fq * Math.PI) * 70, rot = f.t * 14, L = f.rad * 0.95;
+        if (fq >= 1) { var fade = Math.min(1, (f.life - f.t) / 0.3); g.globalAlpha = 0.35 * fade; g.fillStyle = '#c9a46a'; g.beginPath(); g.arc(ccx, ccy, f.rad, 0, TAU); g.fill(); g.globalAlpha = fade;
+          g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 4; g.lineCap = 'round'; for (j = 0; j < 2; j++) { g.beginPath(); g.arc(ccx, ccy, f.rad * 0.9, rot + j * Math.PI, rot + j * Math.PI + 1.1); g.stroke(); } }
+        g.save(); g.translate(ccx, ccy); g.rotate(rot);
+        g.lineCap = 'round'; g.strokeStyle = '#3a2a1c'; g.lineWidth = 9; g.beginPath(); g.moveTo(-L, 0); g.lineTo(L * 0.7, 0); g.stroke();
+        g.strokeStyle = f.lv >= 3 ? '#2a1d16' : '#7a5230'; g.lineWidth = 5.5; g.beginPath(); g.moveTo(-L, 0); g.lineTo(L * 0.7, 0); g.stroke();
+        g.strokeStyle = '#3a2a1c'; g.lineWidth = 9; g.beginPath(); g.arc(L * 0.7, -9, 9, Math.PI * 0.5, -Math.PI * 0.6, true); g.stroke();
+        g.strokeStyle = f.lv >= 3 ? '#e8b84a' : '#7a5230'; g.lineWidth = 5.5; g.beginPath(); g.arc(L * 0.7, -9, 9, Math.PI * 0.5, -Math.PI * 0.6, true); g.stroke();
+        g.restore(); g.globalAlpha = 1;
+      } else if (f.k === 'taxi') {
+        g.save(); g.translate(f.x, f.y); g.rotate(f.a);
+        g.fillStyle = 'rgba(255,230,120,0.35)'; g.beginPath(); g.moveTo(18, -7); g.lineTo(58, -20); g.lineTo(58, 20); g.lineTo(18, 7); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(-20, -9, 42, 20);
+        RR(g, -21, -11, 42, 22, 6, f.lv >= 3 ? '#ffd23a' : '#f7f7f2', 2);
+        RR(g, -8, -8, 16, 16, 3, '#9ac4dc', 1.2);
+        RR(g, -4, -4, 8, 8, 1.5, f.lv >= 3 ? '#7a4f10' : '#ffd23a', 1);
+        FC(g, 19, -7, 2.4, '#fff7c0', 0); FC(g, 19, 7, 2.4, '#fff7c0', 0);
+        FR(g, -21, -3, 3, 6, '#d6403a', 0);
+        g.restore();
+        g.globalAlpha = 0.5; g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 2; for (j = 1; j < 4; j++) { g.beginPath(); g.moveTo(f.x - Math.cos(f.a) * (24 + j * 8), f.y - Math.sin(f.a) * (24 + j * 8) + (j - 2) * 5); g.lineTo(f.x - Math.cos(f.a) * (34 + j * 8), f.y - Math.sin(f.a) * (34 + j * 8) + (j - 2) * 5); g.stroke(); } g.globalAlpha = 1;
       } else if (f.k === 'gball') {
         var gx = f.x0 + (f.x1 - f.x0) * p, gy = f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * 90, sc = 0.7 + Math.sin(p * Math.PI) * 0.6;
         g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(f.x0 + (f.x1 - f.x0) * p, f.y0 + (f.y1 - f.y0) * p, 16 * sc, 6 * sc, 0, 0, TAU); g.fill();
@@ -3127,7 +3216,7 @@ var SND = (function () {
           }
           fx.push({ k: 'ring', x: sh.target.x, y: sh.target.y, t: 0, life: 0.35, rad: td.splash, color: td.color });
         } else {
-          if (!sh.target.isMon && sh.target.def && sh.target.def.dodge && Math.random() < sh.target.def.dodge) { fx.push({ k: 'gain', x: sh.target.x, y: sh.target.y - 26, t: 0, life: 0.7, txt: 'Miss!', col: '#ffd23a' }); sh.done = true; continue; }
+          if (!sh.target.isMon && sh.type !== 'tassista' && sh.target.def && sh.target.def.dodge && Math.random() < sh.target.def.dodge) { fx.push({ k: 'gain', x: sh.target.x, y: sh.target.y - 26, t: 0, life: 0.7, txt: 'Miss!', col: '#ffd23a' }); sh.done = true; continue; }
           hit(sh.target, sh.dmg, sh.type, sh.lvl);
           if (sh.type === 'suppli' && !sh.target.isMon) {
             var sa0 = Math.atan2(sh.target.y - sh.y0, sh.target.x - sh.x0), sk, sn = sh.lvl >= 3 ? 3 : 2, drops = [];
@@ -3146,7 +3235,16 @@ var SND = (function () {
     }
     for (i = 0; i < later.length; i++) if (gclock >= later[i].at) { later[i].done = true; later[i].fn(); }
     later = later.filter(function (q) { return !q.done; });
-    for (i = 0; i < spfx.length; i++) spfx[i].t += dt;
+    for (i = 0; i < spfx.length; i++) {
+      spfx[i].t += dt;
+      var tx9 = spfx[i];
+      if (tx9.k === 'taxi') {
+        tx9.d = Math.max(0, tx9.d - tx9.spd * dt); var tp = posAt(tx9.d, tx9.pi), tp2 = posAt(Math.max(0, tx9.d - 8), tx9.pi);
+        tx9.x = tp.x; tx9.y = tp.y; tx9.a = Math.atan2(tp2.y - tp.y, tp2.x - tp.x);
+        spEnemies(tp.x, tp.y, 26, false).forEach(function (en) { if (tx9.hitSet.indexOf(en) < 0) { tx9.hitSet.push(en); spHit(en, tx9.dmg, 'tassista', tx9.lv, 0); fx.push({ k: 'pop', x: en.x, y: en.y, t: 0, life: 0.3, color: '#ffd23a' }); } });
+        if (tx9.d <= 0) tx9.t = tx9.life;
+      }
+    }
     spfx = spfx.filter(function (q) { return q.t < q.life; });
     for (i = 0; i < fx.length; i++) fx[i].t += dt;
     enemies = enemies.filter(function (e) { return !e.dead; });
@@ -3475,7 +3573,7 @@ var SND = (function () {
     var gorder = [0, 4, 1, 3, 2];
     gorder.forEach(function (ix) {
       var key = tk[ix] || tk[0], lv = Math.max(1, Math.min(3, used[key] | 0 || 1)), x = GX + gx[ix] * 90, fy = rowT + 6 + gy[ix] + 0, ts = key === 'stornellatore' ? 1.4 : 1.15, k = 2.3 * ts;
-      g.save(); g.translate(x, fy); g.scale(k * fl[ix], k); g.beginPath(); g.rect(-120, -320, 240, 322); g.clip(); SPRT.draw[ORDER.indexOf(key)](g, lv, -1, t0 + ix); g.restore();
+      g.save(); g.translate(x, fy); g.scale(k * fl[ix], k); g.beginPath(); g.rect(-120, -320, 240, 322); g.clip(); SPRT.draw[DRAWIX[key]](g, lv, -1, t0 + ix); g.restore();
       sh.push([x, fy - 46]);
     });
     /* low wall in front: the group leans on it */
@@ -3545,6 +3643,13 @@ var SND = (function () {
   window.__showCard = showCard;
 
   /* ---------- Interfaccia ---------- */
+  /* tower icon; the fan slot shows half Milan and half Inter (the team is random) */
+  function drawIcon(cg, key, x, y) {
+    if (key !== 'stornellatore') { drawTower(cg, key, x, y, 1, 0, 1, null); return; }
+    cg.save(); cg.beginPath(); cg.rect(x - 40, y - 60, 40, 120); cg.clip(); drawTower(cg, 'stornellatore', x, y, 1, 0, 1, null); cg.restore();
+    cg.save(); cg.beginPath(); cg.rect(x, y - 60, 40, 120); cg.clip(); drawTower(cg, 'tifoso2', x, y, 1, 0, 1, null); cg.restore();
+    cg.strokeStyle = 'rgba(255,255,255,0.9)'; cg.lineWidth = 1.2; cg.beginPath(); cg.moveTo(x, y - 30); cg.lineTo(x, y + 14); cg.stroke();
+  }
   function renderShop() {
     shopEl.innerHTML = '';
     ORDER.forEach(function (key, idx) {
@@ -3553,7 +3658,7 @@ var SND = (function () {
       b.title = d.name + ' (' + d.cost + ' coins): ' + d.desc; b.setAttribute('aria-label', d.name + ', ' + d.cost + ' coins');
       var cv = document.createElement('canvas'); cv.width = 104; cv.height = 104;
       var cg = cv.getContext('2d'); cg.scale(2, 2); cg.lineJoin = 'round'; cg.lineCap = 'round';
-      try { drawTower(cg, key, 26, 31, 1, 0, 1, null); } catch (err) {}
+      try { drawIcon(cg, key, 26, 31); } catch (err) {}
       b.appendChild(cv);
       var kk = document.createElement('span'); kk.className = 'k'; kk.textContent = String(idx + 1); b.appendChild(kk);
       var cc = document.createElement('span'); cc.className = 'c'; cc.textContent = d.cost; b.appendChild(cc);
@@ -3561,13 +3666,13 @@ var SND = (function () {
       shopEl.appendChild(b);
     });
   }
-  var UNLOCK_AT = { stornellatore: 1, tifoso2: 1, vigile: 2 };
+  var UNLOCK_AT = { stornellatore: 1, tifoso2: 1, vigile: 2, tassista: 3 };
   function towerLocked(key) { return !testOn() && UNLOCK_AT[key] !== undefined && stageIdx < UNLOCK_AT[key]; }
   function chooseBuild(key) {
     if (over) return;
     if (towerLocked(key)) { flash('Unlocks at stage ' + (UNLOCK_AT[key] + 1) + '.'); sfx('errore', 150); return; }
     build = build === key ? null : key; selected = null; selMon = null;
-    say(build ? TOWERS[build].name + ' (' + TOWERS[build].cost + ' coins): ' + TOWERS[build].desc.replace(/\.$/, '') + '. Tap a free tile to build.' : '');
+    say(build ? (build === 'stornellatore' ? FAN.name : TOWERS[build].name) + ' (' + TOWERS[build].cost + ' coins): ' + (build === 'stornellatore' ? FAN.desc : TOWERS[build].desc).replace(/\.$/, '') + '. Tap a free tile to build.' : '');
     refreshInfo();
   }
   function refreshInfo() {
@@ -3697,7 +3802,7 @@ var SND = (function () {
     if (placeCheck(wx, wy)) { closeWheel(); return; }
     if (towerLocked(key)) { flash('Unlocks at stage ' + (UNLOCK_AT[key] + 1) + '.'); sfx('errore', 150); return; }
     if (money < d.cost) { flash('Not enough coins: you need ' + d.cost + '.'); sfx('errore', 150); return; }
-    money -= d.cost; sfx('costruisci', 100);
+    money -= d.cost; sfx('costruisci', 100); key = fanPick(key);
     towers.push({ type: key, c: Math.floor(wx / CELL), r: Math.floor(wy / CELL), x: wx, y: wy, level: 1, cd: 0, angle: 0, n: 0, invested: d.cost });
     closeWheel(); lastHud = ''; hud();
   }
@@ -3711,10 +3816,10 @@ var SND = (function () {
           if (!b.firstChild) {
             var cv = document.createElement('canvas'); cv.width = 156; cv.height = 156;
             var cg = cv.getContext('2d'); cg.scale(3, 3); cg.lineJoin = 'round'; cg.lineCap = 'round'; cg.translate(26, 24); cg.scale(1.32, 1.32); cg.translate(-26, -24);
-            try { drawTower(cg, key, 26, 29, 1, 0, 1, null); } catch (err) {}
+            try { drawIcon(cg, key, 26, 29); } catch (err) {}
             b.appendChild(cv);
             var cc = document.createElement('span'); cc.className = 'c'; cc.textContent = lk ? '\uD83D\uDD12 ' + (UNLOCK_AT[key] + 1) : d.cost; b.appendChild(cc);
-            b.title = d.name + ' (' + d.cost + ' coins): ' + d.desc;
+            b.title = (key === 'stornellatore' ? FAN.name : d.name) + ' (' + d.cost + ' coins): ' + (key === 'stornellatore' ? FAN.desc : d.desc);
           }
           b.style.setProperty('--tc', d.color); b.classList.toggle('poor', !lk && money < d.cost);
         },
@@ -3762,7 +3867,7 @@ var SND = (function () {
       if (why0) { flash(why0); sfx('errore', 150); return; }
       if (money < d.cost) { flash('Not enough coins: you need ' + d.cost + '.'); sfx('errore', 150); return; }
       money -= d.cost; sfx('costruisci', 100);
-      towers.push({ type: build, c: Math.floor(P.x / CELL), r: Math.floor(P.y / CELL), x: P.x, y: P.y, level: 1, cd: 0, angle: 0, n: 0, invested: d.cost });
+      towers.push({ type: fanPick(build), c: Math.floor(P.x / CELL), r: Math.floor(P.y / CELL), x: P.x, y: P.y, level: 1, cd: 0, angle: 0, n: 0, invested: d.cost });
       lastHud = ''; hud();
     } else {
       var why = placeCheck(P.x, P.y);
@@ -4825,8 +4930,6 @@ var SND = (function () {
       },
       after: function (g2) {
         var k;
-        /* build pads on the pitch */
-        SS_PLATS.forEach(function (q) { var px2 = (q[0] + 0.5) * PX, py2 = (q[1] + 0.5) * PX; g2.fillStyle = 'rgba(255,255,255,0.22)'; g2.beginPath(); g2.arc(px2, py2, 19, 0, TAU); g2.fill(); g2.strokeStyle = 'rgba(255,255,255,0.85)'; g2.lineWidth = 2; g2.setLineDash([5, 4]); g2.stroke(); g2.setLineDash([]); });
         /* red steel roof girders over the stands: slanted trusses with a red outer rim */
         g2.lineCap = 'butt';
         for (k = 0; k < 30; k++) {
@@ -5223,7 +5326,7 @@ var SND = (function () {
     g.shadowColor = 'rgba(90,70,40,0.26)'; g.shadowBlur = 2.2 * kk; g.shadowOffsetX = 0.7 * kk; g.shadowOffsetY = 1.3 * kk;
     var ts = tw === null ? 1 : 1.15;  /* towers drawn a bit larger; the Stornellatore sprite is small by design */
     g.scale(0.5 * fl * ts, 0.5 * ts);
-    SPRT.draw[ORDER.indexOf(t)](g, Math.max(1, level), p, gclock);
+    SPRT.draw[DRAWIX[t]](g, Math.max(1, level), p, gclock);
     g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0;
     g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.ellipse(0, 2, 17.5, 6.6, 0, Math.PI * 0.95, Math.PI * 1.55); g.stroke();
     g.restore();
@@ -5374,7 +5477,7 @@ var SND = (function () {
     drawSpecials(g);
     for (i = 0; i < shots.length; i++) {
       var s = shots[i];
-      if (s.type === 'suppli') { FC(g, s.x, s.y, 5, '#f4b63a', 1.5); FC(g, s.x, s.y, 3.2, '#f08a24', 0); FC(g, s.x - 1, s.y - 1, 1.4, '#fff2c2', 0); FC(g, s.x + 2.4, s.y - 2.4, 1.3, '#d6403a', 0); } else if (s.type === 'netturbino') { FC(g, s.x, s.y, 4, '#e0a550', 1.4); FC(g, s.x - 1, s.y - 1, 1.2, '#f6e4a8', 0); } else { FC(g, s.x, s.y, 4.5, '#fff', 1.5); FC(g, s.x, s.y, 2.4, TOWERS[s.type].color, 0); }
+      if (s.type === 'suppli') { FC(g, s.x, s.y, 5, '#f4b63a', 1.5); FC(g, s.x, s.y, 3.2, '#f08a24', 0); FC(g, s.x - 1, s.y - 1, 1.4, '#fff2c2', 0); FC(g, s.x + 2.4, s.y - 2.4, 1.3, '#d6403a', 0); } else if (s.type === 'netturbino') { FC(g, s.x, s.y, 4, '#e0a550', 1.4); FC(g, s.x - 1, s.y - 1, 1.2, '#f6e4a8', 0); } else if (s.type === 'tassista') { var ha = Math.atan2(s.target.y - s.y, s.target.x - s.x); g.lineCap = 'round'; for (var hq = 0; hq < 3; hq++) { g.strokeStyle = hq === 1 ? 'rgba(255,210,60,0.95)' : 'rgba(255,255,255,0.9)'; g.lineWidth = 2.6 - hq * 0.5; g.beginPath(); g.arc(s.x - Math.cos(ha) * hq * 6, s.y - Math.sin(ha) * hq * 6, 5 + hq * 3, ha - 0.8, ha + 0.8); g.stroke(); } } else { FC(g, s.x, s.y, 4.5, '#fff', 1.5); FC(g, s.x, s.y, 2.4, TOWERS[s.type].color, 0); }
     }
     for (i = 0; i < balls.length; i++) {
       var bl = balls[i], ba = bl.pts[bl.seg], bb = bl.pts[bl.seg + 1], bu = bl.u, bx = ba.x + (bb.x - ba.x) * bu, by = ba.y + (bb.y - ba.y) * bu, bh = (bl.seg === 0 ? 54 : 34 - bl.seg * 6) * 4 * bu * (1 - bu);
