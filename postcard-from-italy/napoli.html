@@ -485,7 +485,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
   var STAGES = [
     {
       id: 'mare', name: 'Lungomare', diff: 'Easy', cols: 18, rows: 15,
-      rules: { money: 120, lives: 25, waves: 15, hpGrowth: 0.10, hpMul: 1.0, countMul: 1.15, tourMul: 0.6, speedMul: 1.1, gapMul: 1.0 },
+      rules: { money: 120, lives: 25, waves: 15, hpGrowth: 0.10, hpMul: 1.0, countMul: 1.15, tourMul: 0.4, speedMul: 1.1, gapMul: 1.0 },
       path: marePath, paint: paintMare, deco: [[17, 14]],
       goals: [{ key: 'castelovo', name: "Castel dell'Ovo", c: 13, r: 12, w: 3, h: 3 }],
       hint: "The hordes come down the seafront and head for Castel dell'Ovo. Next stop: Spaccanapoli.",
@@ -502,7 +502,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
     {
       id: 'spacca', name: 'Spaccanapoli', diff: 'Medium', cols: 18, rows: 15,
       hint: "They start from Castel dell'Ovo and come down the narrow alleys to Galleria Umberto I. Two roads cross in the middle and meet before the end.",
-      rules: { money: 150, lives: 25, waves: 17, hpGrowth: 0.13, hpMul: 1.3, countMul: 1.45, tourMul: 0.6, speedMul: 1.1, gapMul: 0.95 },
+      rules: { money: 150, lives: 25, waves: 17, hpGrowth: 0.13, hpMul: 1.3, countMul: 1.45, tourMul: 0.4, speedMul: 1.1, gapMul: 0.95 },
       paths: spaccaPaths, paint: paintSpacca, deco: [[0, 5]],
       starts: [{ key: 'castelovo', name: "Castel dell'Ovo", c: 7, r: 0, w: 3, h: 2 }],
       goals: [{ key: 'galleria', name: 'Galleria Umberto I', c: 8, r: 13, w: 3, h: 2 }],
@@ -521,7 +521,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
     {
       id: 'plebiscito', name: 'Piazza del Plebiscito', diff: 'Hard', cols: 18, rows: 16,
       hint: 'They start from Galleria Umberto I and cross the great square to the Basilica. Two roads cross in the middle of the piazza.',
-      rules: { money: 180, lives: 25, waves: 18, hpGrowth: 0.15, hpMul: 1.5, countMul: 1.4, tourMul: 0.6, speedMul: 1.15, gapMul: 0.95 },
+      rules: { money: 180, lives: 25, waves: 18, hpGrowth: 0.15, hpMul: 1.5, countMul: 1.4, tourMul: 0.4, speedMul: 1.15, gapMul: 0.95 },
       paths: plebPaths, paint: paintPleb, deco: [[17, 15]],
       starts: [{ key: 'galleria', name: 'Galleria Umberto I', c: 7, r: 0, w: 3, h: 2 }],
       goals: [{ key: 'basilica', name: 'Basilica S. Francesco', c: 7, r: 13, w: 4, h: 3, lx: 8 }],
@@ -538,7 +538,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
     {
       id: 'vesuvio', name: 'Vesuvio', diff: 'Very hard', cols: 18, rows: 16,
       hint: 'They start from the Basilica and wind down the slopes to the crater. Two separate roads, one on each side of the volcano.',
-      rules: { money: 220, lives: 25, waves: 19, hpGrowth: 0.15, hpMul: 1.6, countMul: 1.35, tourMul: 0.6, speedMul: 1.2, gapMul: 0.95 },
+      rules: { money: 220, lives: 25, waves: 19, hpGrowth: 0.15, hpMul: 1.6, countMul: 1.35, tourMul: 0.4, speedMul: 1.2, gapMul: 0.95 },
       paths: vesPaths, paint: paintVes, deco: [[17, 15]],
       starts: [{ key: 'basilica', name: 'Basilica', c: 7, r: 0, w: 3, h: 2 }],
       goals: [{ key: 'vesuvio', name: 'Vesuvio', c: 6, r: 12, w: 5, h: 4, lx: -4 }],
@@ -554,7 +554,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
     {
       id: 'stadio', name: 'Stadio', sub: 'San Paolo', diff: 'Final', cols: 18, rows: 17, crowd: true,
       hint: "They come down from Vesuvio, go through the gates into the stadium and run along the track to the locker rooms. Two lanes cross on the pitch. Watch out for 'O Munaciello!",
-      rules: { money: 260, lives: 25, waves: 20, hpGrowth: 0.12, hpMul: 1.8, countMul: 1.5, tourMul: 0.6, speedMul: 1.15, gapMul: 1.0 },
+      rules: { money: 260, lives: 25, waves: 20, hpGrowth: 0.12, hpMul: 1.8, countMul: 1.5, tourMul: 0.4, speedMul: 1.15, gapMul: 1.0 },
       paths: stadPaths, paint: paintStad, deco: [[17, 16]],
       goals: [{ key: 'spogliatoi', name: 'Locker Room', c: 7, r: 14, w: 4, h: 3 }],
       trees: ovTrees(),
@@ -2243,7 +2243,7 @@ var SND = (function () {
       var nW = Math.min(4, 1 + Math.floor((n - 3) / 2));
       for (k = 0; k < nW; k++) H.push({ k: 'writer', t: L > 9 && Math.random() < 0.5 ? 2 : 1 });
     }
-    var nT = Math.max(2, Math.round((1.6 + n * 0.5) * R.countMul * (R.tourMul || 1)));
+    var nT = Math.max(1, Math.round((1.6 + n * 0.5) * R.countMul * (R.tourMul != null ? R.tourMul : 0.67)));
     for (k = 0; k < nT; k++) T.push({ k: 'turista', t: Math.random() < p2 * 0.7 ? 2 : 1 });
     if (n === ms + 1 || n === ms + 5 || n === ms + 9) for (k = 0; k < (stageIdx >= 2 ? 2 : 1); k++) T.push({ k: 'turista', t: 3 });
     return mergeWave(H, T);
@@ -2288,9 +2288,9 @@ var SND = (function () {
     if (d.friend && dOff == null && gates[pi]) fx.push({ k: 'pop', x: gates[pi].x, y: gates[pi].y, t: 0, life: 0.4, color: '#ffffff' });
     var lane = laneForce != null ? laneForce : (en.t === 3 && !d.friend ? 0 : (spawnLane = -spawnLane));
     if (dOff == null && !quiet && en.k === 'piccione') sfx(en.t === 1 ? 'piccione_tubare' : 'gabbiano_verso', 900);
-    var sc = d.friend ? 1 : en.t === 1 ? hpScale : 1 + (hpScale - 1) * 0.5, hp = Math.round(d.hp * sc * (d.friend ? 1 : (R.hpMul || 1)));
+    var sc = d.friend ? 1 : en.t === 1 ? hpScale : 1 + (hpScale - 1) * 0.5, hp = Math.round(d.hp * sc * (d.friend ? 1 : (R.hpMul || 1) * 1.12));
     enemies.push({
-      kind: en.k, tier: en.t, def: d, friend: !!d.friend, pay: d.pay || 0, atk: (ATK[en.k] || 0) * ATKT[en.t - 1], hp: hp, max: hp, speed: d.speed * (d.friend ? 1 : R.speedMul * Math.min(1, 0.72 + wave * 0.04)), reward: Math.round(d.reward * (en.k === 'piccione' && en.t === 1 ? 1 : 1.4)), r: d.r, hitR: d.r * 0.5,
+      kind: en.k, tier: en.t, def: d, friend: !!d.friend, pay: d.pay || 0, atk: (ATK[en.k] || 0) * ATKT[en.t - 1], hp: hp, max: hp, speed: d.speed * (d.friend ? 1 : R.speedMul * Math.min(1, 0.72 + wave * 0.04)), reward: Math.max(1, Math.round(d.reward * (en.k === 'piccione' && en.t === 1 ? 1 : 1.4) * 0.75)), r: d.r, hitR: d.r * 0.5,
       color: ECOL[en.k], d: start, pi: pi, x: PS[pi].pts[0].x, y: PS[pi].pts[0].y, slowT: 0, stopT: 0, boostT: 0, boostMul: 1, safe: !d.friend,
       honkT: d.honk ? d.honk.every * 0.5 : 0, seen: {}, ph: Math.random() * 10, face: 1, dead: false, lane: lane, big: en.t === 3
     });
@@ -2378,8 +2378,10 @@ var SND = (function () {
     spRing(t.x, t.y, 10, 60, '#3a9ad9', 0.5, 6); sfx('do_di_petto', 0); return true;
   }
   /* SPSTORN-END */
+  function pauseLock() { if (paused && waveActive && !over && !tut.paused) { flash('Paused: no building during a wave.'); sfx('errore', 150); return true; } return false; }
   function useSpecial(t) {
     if (over || !spReady(t)) return false;
+    if (pauseLock()) return false;
     var lv = t.level, mul = 1 + 0.4 * (lv - 1), s = stats(t), ty = t.type, cand, j, ok = false;
     if (ty === 'suppli') {
       cand = spEnemies(t.x, t.y, s.range + 40, true);
@@ -2394,16 +2396,16 @@ var SND = (function () {
         spRing(tx, tyy, 20, 95, '#d6403a', 0.5, 7); spfx.push({ k: 'splat', x: tx, y: tyy, t: 0, life: 1.2 }); sfx('suppli_colpo', 0);
       } });
       } else {
-      var tx = tg.x, tyy = tg.y, dmg = 50 * mul, pcs = [], pi2;
-      for (pi2 = 0; pi2 < 14; pi2++) { var pa = pi2 * 2.4 + Math.random() * 0.6, pd = 45 + Math.random() * 85; pcs.push({ x: tx + Math.cos(pa) * pd, y: tyy + Math.sin(pa) * pd * 0.8, a: pa, sz: 3 + Math.random() * 2.2, c: pi2 % 4 }); }
-      spfx.push({ k: 'gball', x0: t.x, y0: t.y - 12, x1: tx, y1: tyy, t: 0, life: 0.65 });
-      later.push({ at: gclock + 0.65, fn: function () {
-        spEnemies(tx, tyy, 62, true).forEach(function (en) { spHit(en, dmg, 'suppli', lv, 0); });
-        spRing(tx, tyy, 15, 70, '#e6b45a', 0.4, 6); spfx.push({ k: 'burst', x: tx, y: tyy, pcs: pcs, t: 0, life: 0.55 }); sfx('suppli_colpo', 0);
-        later.push({ at: gclock + 0.55, fn: function () {
-          pcs.forEach(function (pc) { spEnemies(pc.x, pc.y, 30, true).forEach(function (en) { spHit(en, 17 * mul, 'suppli', lv, 0); }); spfx.push({ k: 'grain', x: pc.x, y: pc.y, t: 0, life: 0.5, c: pc.c }); });
-        } });
-      } });
+      var spR = s.range + 40, pcs = [], pi2, nP = 34, dmgP = 15 * mul;
+      for (pi2 = 0; pi2 < nP; pi2++) {
+        var px2, py2;
+        if (pi2 % 2 === 0) { var te = cand[Math.floor(Math.random() * cand.length)]; px2 = te.x + (Math.random() - 0.5) * 22; py2 = te.y + (Math.random() - 0.5) * 16; }
+        else { var ang = Math.random() * TAU, rad = Math.sqrt(Math.random()) * spR; px2 = t.x + Math.cos(ang) * rad; py2 = t.y + Math.sin(ang) * rad * 0.85; }
+        pcs.push({ x: px2, y: py2, d: Math.random() * 0.35, dur: 0.45 + Math.random() * 0.3, h: 30 + Math.random() * 40, r: Math.random() * 6, tom: pi2 % 3 === 0 });
+      }
+      spfx.push({ k: 'sprinkle', x: t.x, y: t.y - 14, pcs: pcs, t: 0, life: 1.7 });
+      pcs.forEach(function (pc) { later.push({ at: gclock + pc.d + pc.dur, fn: function () { spEnemies(pc.x, pc.y, 26, true).forEach(function (en) { spHit(en, dmgP, 'suppli', lv, 0); }); } }); });
+      spRing(t.x, t.y, 14, spR, '#e6b45a', 0.5, 4);
       }
       sfx('suppli_lancio', 0); ok = true;
     } else if (ty === 'gladiatore') {
@@ -2411,11 +2413,11 @@ var SND = (function () {
       if (!cand.length) { flash('No enemies in range.'); return false; }
       var nk = 12 + 2 * (lv - 1), kq;
       for (kq = 0; kq < nk; kq++) (function (q) {
-        later.push({ at: gclock + q * 0.08, fn: function () {
+        later.push({ at: gclock + q * 0.12, fn: function () {
           var cc = spEnemies(t.x, t.y, 150, false); if (!cc.length) return;
-          var tg2 = cc[Math.floor(Math.random() * cc.length)], kx = tg2.x + (Math.random() - 0.5) * 14, ky = tg2.y + (Math.random() - 0.5) * 8;
-          spfx.push({ k: 'knife', x: kx, y: ky, t: 0, life: 0.24, a: (Math.random() - 0.5) * 0.5 });
-          later.push({ at: gclock + 0.24, fn: function () { spEnemies(kx, ky, 20, false).forEach(function (en) { spHit(en, 20 * mul, 'gladiatore', lv, 0); }); spfx.push({ k: 'nick', x: kx, y: ky, t: 0, life: 0.25 }); } });
+          var tg2 = cc[Math.floor(Math.random() * cc.length)], kx = tg2.x + (Math.random() - 0.5) * 16, ky = tg2.y + (Math.random() - 0.5) * 8;
+          spfx.push({ k: 'knife', x: kx, y: ky, t: 0, life: 0.95, a: (Math.random() - 0.5) * 0.4 });
+          later.push({ at: gclock + 0.42, fn: function () { spEnemies(kx, ky, 24, false).forEach(function (en) { spHit(en, 20 * mul, 'gladiatore', lv, 0); }); spRing(kx, ky, 3, 24, '#ffffff', 0.3, 3); spfx.push({ k: 'nick', x: kx, y: ky, t: 0, life: 0.3 }); sfx('gladiatore_colpo', 110); } });
         } });
       })(kq);
       spRing(t.x, t.y, 15, 150, '#8a90b8', 0.5, 5);
@@ -2441,7 +2443,7 @@ var SND = (function () {
     for (i = 0; i < towers.length; i++) {
       t = towers[i]; var cd = spCd(t), q = Math.max(0, Math.min(1, (t.sp || 0) / cd)), rd = q >= 1, bx = t.x - 12, by = t.y + 22;
       if (!rd && t.type !== 'netturbino') {
-        var pp = spStarPos(t), px = pp.x, py = pp.y, pr = 9.5;
+        var pp = spStarPos(t), px = pp.x, py = pp.y, pr = 6.4;
         g.fillStyle = 'rgba(20,24,36,0.55)'; g.beginPath(); g.arc(px, py, pr + 2, 0, TAU); g.fill();
         if (q > 0.005) { g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(px, py); g.arc(px, py, pr, -Math.PI / 2, -Math.PI / 2 + TAU * q); g.closePath(); g.fill(); }
         g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(px, py, pr + 2, 0, TAU); g.stroke();
@@ -2469,7 +2471,37 @@ var SND = (function () {
         g.globalAlpha = Math.max(0, 1 - p * 2.2); FE(g, f.x, f.y, 24, 16, '#e6b45a', 2); g.globalAlpha = 1;
       } else if (f.k === 'grain') {
         g.globalAlpha = 1 - p; FE(g, f.x, f.y, 11 + 10 * p, 7 + 6 * p, 'rgba(246,236,208,0.7)', 0); g.globalAlpha = 1;
+      } else if (f.k === 'sonic') {
+        for (j = 0; j < f.waves; j++) {
+          var q = (f.t - j * 0.3) / 0.85; if (q <= 0 || q > 1.15) continue; var rq = f.R * Math.min(1, q), al = Math.max(0, 1 - Math.max(0, q - 0.75) * 2.5) * 0.85, n2 = 64, a2;
+          g.lineWidth = 5 - j; g.strokeStyle = 'rgba(' + (j % 2 ? '201,160,232' : '138,63,176') + ',' + al.toFixed(2) + ')'; g.beginPath();
+          for (var m2 = 0; m2 <= n2; m2++) { a2 = m2 / n2 * TAU; var rw = rq * (1 + 0.04 * Math.sin(a2 * 9 + f.t * 22 + j) * Math.min(1, q * 2)); g.lineTo(f.x + Math.cos(a2) * rw, f.y + Math.sin(a2) * rw); }
+          g.stroke();
+          g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,' + (al * 0.6).toFixed(2) + ')'; g.beginPath(); g.arc(f.x, f.y, rq * 0.92, 0, TAU); g.stroke();
+          g.fillStyle = 'rgba(70,30,100,' + al.toFixed(2) + ')'; g.font = '700 14px sans-serif'; g.textAlign = 'center';
+          for (var m3 = 0; m3 < 5; m3++) { var an = m3 * 1.256 + j * 0.7 + f.t * 0.6; g.fillText(m3 % 2 ? '\u266B' : '\u266A', f.x + Math.cos(an) * rq, f.y + Math.sin(an) * rq + 4); }
+        }
+      } else if (f.k === 'sprinkle') {
+        f.pcs.forEach(function (pc) {
+          var q = (f.t - pc.d) / pc.dur; if (q < 0) return;
+          if (q < 1) {
+            var hx = f.x + (pc.x - f.x) * q, hy = f.y + (pc.y - f.y) * q - Math.sin(q * Math.PI) * pc.h;
+            g.fillStyle = 'rgba(0,0,0,0.16)'; g.beginPath(); g.ellipse(f.x + (pc.x - f.x) * q, f.y + (pc.y - f.y) * q, 3, 1.4, 0, 0, TAU); g.fill();
+            g.save(); g.translate(hx, hy); g.rotate(q * 9 + pc.r);
+            if (pc.tom) { FR(g, -3.6, -3.2, 7.2, 6.4, '#d6403a', 1.2); FR(g, -1.6, -1.8, 3, 2, '#f08a7a', 0); } else { FE(g, 0, 0, 4.4, 2, '#fbf6e6', 1.1); }
+            g.restore();
+          } else {
+            var ql = Math.min(1, (q - 1) * 2.2); g.globalAlpha = Math.max(0, 1 - ql);
+            if (pc.tom) { FE(g, pc.x, pc.y, 7 + 3 * ql, 4 + 2 * ql, 'rgba(200,40,30,0.7)', 0); FC(g, pc.x + 2, pc.y - 1, 1.6, '#f4a090', 0); } else { FE(g, pc.x, pc.y, 5, 2.4, '#fbf6e6', 0); FC(g, pc.x + 4, pc.y + 1, 1.2, '#fbf6e6', 0); FC(g, pc.x - 4, pc.y - 1, 1.2, '#fbf6e6', 0); }
+            g.globalAlpha = 1;
+          }
+        });
       } else if (f.k === 'knife') {
+        var tf = Math.min(1, f.t / 0.42), ky = f.y - 190 * (1 - tf * tf) + (f.t > 0.42 ? 0 : 0), stuck = f.t >= 0.42;
+        if (!stuck) { g.globalAlpha = 0.35 + 0.4 * tf; g.strokeStyle = '#e0302f'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(f.x, f.y + 4, 22 - 10 * tf, 9 - 4 * tf, 0, 0, TAU); g.stroke(); g.fillStyle = 'rgba(224,48,47,0.18)'; g.fill(); g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(f.x, f.y + 4, 4 + 4 * tf, 2 + 2 * tf, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(f.x, ky + 18); g.lineTo(f.x, ky + 60); g.stroke(); }
+        else { var fl = Math.max(0, 1 - (f.t - 0.42) / 0.1); if (fl > 0) { g.globalAlpha = fl; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(f.x, f.y, 6 + 14 * (1 - fl), 0, TAU); g.fill(); g.globalAlpha = 1; } g.globalAlpha = Math.min(1, (f.life - f.t) * 3); }
+        g.save(); g.translate(f.x, stuck ? f.y - 2 : ky); g.rotate(Math.PI + f.a); g.scale(1.9, 1.9); g.fillStyle = '#eef1f8'; g.strokeStyle = '#5b6070'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, -12); g.lineTo(3, 2); g.lineTo(-3, 2); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#6a3f22'; g.fillRect(-2, 2, 4, 7); g.fillStyle = '#e8b84a'; g.fillRect(-3.4, 1.4, 6.8, 1.6); g.restore(); g.globalAlpha = 1;
+      } else if (f.k === 'knife_old') {
         var ky = f.y - 90 * (1 - p); g.save(); g.translate(f.x, ky); g.rotate(Math.PI + f.a); g.fillStyle = '#dfe4ee'; g.beginPath(); g.moveTo(0, -12); g.lineTo(3, 2); g.lineTo(-3, 2); g.closePath(); g.fill(); g.fillStyle = '#6a3f22'; g.fillRect(-2, 2, 4, 7); g.restore();
       } else if (f.k === 'nick') {
         g.globalAlpha = 1 - p; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(f.x - 8, f.y - 8); g.lineTo(f.x + 8, f.y + 8); g.moveTo(f.x + 8, f.y - 8); g.lineTo(f.x - 8, f.y + 8); g.stroke(); g.globalAlpha = 1;
@@ -2556,8 +2588,9 @@ var SND = (function () {
   function friendDie(f) {
     if (f.dead) return;
     f.dead = true; tourLost++; sfx('decoro_perso', 200);
+    var lossC = Math.min(money, Math.round((f.pay || 0) / 2)); money = Math.max(0, money - lossC); lastHud = '';
     fx.push({ k: 'pop', x: f.x, y: f.y, t: 0, life: 0.4, color: '#e0566b' });
-    fx.push({ k: 'gain', x: f.x, y: f.y - 20, t: 0, life: 1, txt: 'Lost!', col: '#ff7b7b' });
+    fx.push({ k: 'gain', x: f.x, y: f.y - 20, t: 0, life: 1, txt: lossC > 0 ? 'Lost! -' + lossC : 'Lost!', col: '#ff7b7b' });
   }
   function monumentAt(c, r) {
     for (var i = 0; i < monuments.length; i++) {
@@ -3232,6 +3265,7 @@ var SND = (function () {
   var UNLOCK_AT = { vigile: 2, stornellatore: 2 };
   function towerLocked(key) { return !testOn() && UNLOCK_AT[key] !== undefined && stageIdx < UNLOCK_AT[key]; }
   function chooseBuild(key) {
+    if (pauseLock()) return;
     if (over) return;
     if (towerLocked(key)) { flash('Unlocks at stage ' + (UNLOCK_AT[key] + 1) + '.'); sfx('errore', 150); return; }
     build = build === key ? null : key; selected = null; selMon = null;
@@ -3302,6 +3336,7 @@ var SND = (function () {
   }
   var sellArm = null;
   function upgradeTower(t) {
+    if (pauseLock()) return;
     selected = t; selMon = null; build = null;
     if (t.level >= 3) { lastHud = ''; refreshInfo(); return; }
     var c = upCost(t);
@@ -3313,6 +3348,7 @@ var SND = (function () {
     lastHud = ''; hud();
   }
   function sellTower(t) {
+    if (pauseLock()) return;
     var val = sellValue(t); money += val;
     fx.push({ k: 'sell', x: t.x, y: t.y, t: 0, life: 0.9, v: val });
     towers = towers.filter(function (q) { return q !== t; });
@@ -3348,6 +3384,7 @@ var SND = (function () {
   function stagePt(x, y) { return { x: view.tx + (x + EXT) * view.s, y: view.ty + (y + EXT) * view.s }; }
   function closeWheel() { if (!wheelCell) return; wheelCell = null; wheelTower = null; wheelEl.hidden = true; wheelEl.innerHTML = ''; }
   function showWheel(x, y, items) {
+    if (pauseLock()) return;
     closeWheel(); wheelCell = { x: x, y: y }; wheelEl.hidden = false;
     var p = stagePt(x, y), v = vp(), x0 = 0, x1 = 0, y0 = 0, y1 = 0;
     items.forEach(function (it) { x0 = Math.min(x0, it.dx - it.w / 2); x1 = Math.max(x1, it.dx + it.w / 2); y0 = Math.min(y0, it.dy - it.h / 2); y1 = Math.max(y1, it.dy + it.h / 2); });
@@ -3360,6 +3397,7 @@ var SND = (function () {
     });
   }
   function wheelBuild(key) {
+    if (pauseLock()) return;
     if (!wheelCell) return;
     var wx = wheelCell.x, wy = wheelCell.y, d = TOWERS[key];
     if (placeCheck(wx, wy)) { closeWheel(); return; }
@@ -3445,9 +3483,9 @@ var SND = (function () {
   var mq = window.matchMedia('(orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px)'), panMode = false, view = { s: 1, tx: 0, ty: 0 }, ptrs = {}, gest = null, stageEl = canvas.parentNode, fitBtn = $('fitBtn');
   function vp() { return { w: stageEl.clientWidth, h: stageEl.clientHeight }; }
   function sFit() { var v = vp(); return Math.min(v.w / W, v.h / H); }
-  function sMin() { return sFit(); }
-  function sCov() { var v = vp(), f = sFit(), c = Math.max(v.w / W, v.h / H); return (c / f <= 1.1 || H > W * 0.56) ? c : f; }
-  function sMax() { return Math.max(1.4, sFit() * 2.2); }
+  function sMin() { var v = vp(); return Math.max(v.w / W, v.h / H); }
+  function sCov() { return sMin(); }
+  function sMax() { return Math.max(1.4, sMin() * 2.2); }
   var atCover = true;
   function clampView() {
     var v = vp(), mw = W * view.s, mh = H * view.s, ox = EXT * view.s, oy = EXT * view.s;
