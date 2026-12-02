@@ -1601,6 +1601,7 @@ var SND = (function () {
   TRACKS.saltarello = TRACKS.roma; TRACKS.stornello = TRACKS_STORNELLO; TRACKS.canta = TRACKS_ROMA_CANTA; TRACKS.roma = TRACKS_STORNELLO;
   TRACKS.centro = { file: 'audio/centro_storico.mp3', E: 0.14, mel: [], bas: [], len: [] };
   TRACKS.spaghi = { file: 'audio/circo_massimo.mp3', E: 0.14, mel: [], bas: [], len: [] };
+  TRACKS.borgata = { file: 'audio/colosseo.mp3', E: 0.14, mel: [], bas: [], len: [] };
   TRACKS.marcetta_t = { file: 'audio/fori_imperiali.mp3', E: 0.14, mel: [], bas: [], len: [] };
   var track = TRACKS.roma;
   var songBuf = {}, songSrc = null, songGain = null;
@@ -1683,7 +1684,7 @@ var SND = (function () {
 
   var SETV = menuRead(), sndOn = SETV.snd !== false, sndLast = {}, musIdx = 0, sfxVol = SETV.sfxV == null ? 1 : Math.max(0, Math.min(1, SETV.sfxV / 100)), musVol = SETV.musV == null ? 1 : Math.max(0, Math.min(1, SETV.musV / 100));
   SND.setSfxVol(sfxVol); SND.setMusVol(musVol); window.__sndOn = sndOn; window.__sfxV = sfxVol;
-  var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['centro', 'Serenata der lungo Tevere'], ['spaghi', 'Se famo du spaghi'], ['marcetta_t', 'Marcetta de Trastevere'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
+  var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['centro', 'Serenata der lungo Tevere'], ['spaghi', 'Se famo du spaghi'], ['marcetta_t', 'Marcetta de Trastevere'], ['borgata', 'Semo gente de borgata'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
   SND.setVolume(0.6);
   function sfx(id, gap) {
     if (!sndOn) return;
@@ -3312,7 +3313,7 @@ var SND = (function () {
   function toggleSfx() { sndOn = !sndOn; window.__sndOn = sndOn; setBtn(sndBtn, '', '', sndOn ? 'on' : 'off'); saveSet(); if (sndOn) sfx('click', 0); else if (typeof spSync === 'function') spSync(); }
   sndBtn.addEventListener('click', toggleSfx);
   /* one song per stage: Circo Massimo = stornello, Centro = swing, Fori = the only romantic one, Colosseo = tarantella */
-  var STAGE_SONG = ['spaghi', 'centro', 'marcetta_t', 'tarantella'], musPref = SETV.mus !== false, musGesture = false;
+  var STAGE_SONG = ['spaghi', 'centro', 'marcetta_t', 'borgata'], musPref = SETV.mus !== false, musGesture = false;
   function stageSong() { return STAGE_SONG[stageIdx] || 'stornello'; }
   function songName(k) { for (var i = 0; i < MUSICHE.length; i++) if (MUSICHE[i][0] === k) return MUSICHE[i][1]; return k; }
   function musApply(announce) {
