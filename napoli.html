@@ -472,7 +472,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
     v = !!v; if (v === paused) return;
     paused = v; updSpeed();
     if (paused) { musWasOn = SND.musicIsOn(); if (musWasOn) SND.musicStop(); sfx('pausa', 0); }
-    else if (musWasOn) { musWasOn = false; if (musPref && musIdx > 0) SND.musicResume(); }
+    else if (musWasOn) { musWasOn = false; if (musPref) SND.musicResume(); }
   }
   setBtn(sndBtn,'Sound: ','Sfx ','on'); setBtn(musBtn,'Music: ','Mus ','off');
   var infoText = $('infoText'), upBtn = $('upBtn'), sellBtn = $('sellBtn');
@@ -1855,11 +1855,18 @@ var SND = (function () {
   TRACKS.borgata = { file: 'audio/colosseo.mp3', E: 0.14, mel: [], bas: [], len: [] };
   TRACKS.marcetta_t = { file: 'audio/fori_imperiali.mp3', E: 0.14, mel: [], bas: [], len: [] };
   var track = TRACKS.roma;
-  var songBuf = {}, songSrc = null, songGain = null;
-  function songStop() { if (songSrc) { try { songSrc.stop(); } catch (e) {} try { songSrc.disconnect(); } catch (e) {} songSrc = null; } }
+  var songBuf = {}, songSrc = null, songGain = null, songT0 = 0, songFile = null, songPos = {};
+  try { var sp0 = JSON.parse(localStorage.getItem('pfi-songpos') || 'null'); if (sp0 && sp0.f) songPos[sp0.f] = sp0.p || 0; } catch (e) {}
+  function songSave() {
+    if (!songSrc || !songFile || !songBuf[songFile] || !AC) return;
+    var d = songBuf[songFile].duration, ps = ((AC.currentTime - songT0) % d + d) % d; songPos[songFile] = ps;
+    try { localStorage.setItem('pfi-songpos', JSON.stringify({ f: songFile, p: ps })); } catch (e) {}
+  }
+  function songStop() { songSave(); if (songSrc) { try { songSrc.stop(); } catch (e) {} try { songSrc.disconnect(); } catch (e) {} songSrc = null; } }
+  window.addEventListener('pagehide', songSave); document.addEventListener('visibilitychange', function () { if (document.hidden) songSave(); });
   function songPlay() {
     var f = track.file; if (!f || !musicOn) return; var c = ctx();
-    if (songBuf[f]) { songStop(); songGain = songGain || c.createGain(); songGain.gain.value = 0.55; songGain.connect(mbus); songSrc = c.createBufferSource(); songSrc.buffer = songBuf[f]; songSrc.loop = true; songSrc.connect(songGain); songSrc.start(); return; }
+    if (songBuf[f]) { songStop(); songGain = songGain || c.createGain(); songGain.gain.value = 0.55; songGain.connect(mbus); songSrc = c.createBufferSource(); songSrc.buffer = songBuf[f]; songSrc.loop = true; songSrc.connect(songGain); var off0 = (songPos[f] || 0) % songBuf[f].duration; songFile = f; songT0 = c.currentTime - off0; songSrc.start(0, off0); return; }
     if (songBuf[f] === 0) return; songBuf[f] = 0;
     fetch(f).then(function (r) { return r.arrayBuffer(); }).then(function (b) { c.decodeAudioData(b, function (buf) { songBuf[f] = buf; if (musicOn && track.file === f) songPlay(); }, function () { songBuf[f] = 0; }); }).catch(function () { songBuf[f] = undefined; });
   }
