@@ -1851,6 +1851,8 @@ var SND = (function () {
   TRACKS.tarantella = TRK_TARANTELLA; TRACKS.valzer = TRK_VALZER; TRACKS.marcetta = TRK_MARCETTA; TRACKS.serenata = TRK_SERENATA; TRACKS.swing = TRK_SWING; TRACKS.pizzica = TRK_PIZZICA; TRACKS.fori = TRK_FORI; TRACKS.festa = TRK_FESTA;
   TRACKS.saltarello = TRACKS.roma; TRACKS.stornello = TRACKS_STORNELLO; TRACKS.canta = TRACKS_ROMA_CANTA; TRACKS.roma = TRACKS_STORNELLO;
   TRACKS.centro = { file: 'audio/centro_storico.mp3', E: 0.14, mel: [], bas: [], len: [] };
+  TRACKS.spaghi = { file: 'audio/circo_massimo.mp3', E: 0.14, mel: [], bas: [], len: [] };
+  TRACKS.marcetta_t = { file: 'audio/fori_imperiali.mp3', E: 0.14, mel: [], bas: [], len: [] };
   var track = TRACKS.roma;
   var songBuf = {}, songSrc = null, songGain = null;
   function songStop() { if (songSrc) { try { songSrc.stop(); } catch (e) {} try { songSrc.disconnect(); } catch (e) {} songSrc = null; } }
@@ -1932,7 +1934,7 @@ var SND = (function () {
 
   var SETV = menuRead(), sndOn = SETV.snd !== false, sndLast = {}, musIdx = 0, sfxVol = SETV.sfxV == null ? 1 : Math.max(0, Math.min(1, SETV.sfxV / 100)), musVol = SETV.musV == null ? 1 : Math.max(0, Math.min(1, SETV.musV / 100));
   SND.setSfxVol(sfxVol); SND.setMusVol(musVol); window.__sndOn = sndOn; window.__sfxV = sfxVol;
-  var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['centro', 'Historic Center Song'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
+  var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['centro', 'Historic Center Song'], ['spaghi', 'Se famo du spaghi'], ['marcetta_t', 'Marcetta de Trastevere'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
   SND.setVolume(0.6);
   function sfx(id, gap) {
     if (!sndOn) return;
