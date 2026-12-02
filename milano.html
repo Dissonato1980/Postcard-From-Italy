@@ -340,6 +340,20 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
 .ovhome { font: 700 0.95rem var(--font-display); padding: 8px 18px; border-radius: 999px; border: 2px solid #6b5a45; background: #fbf6e9; color: #3b2d1d; margin-top: 8px; cursor: pointer; }
 #homeBtn { touch-action: manipulation; padding: 0 !important; min-width: 0 !important; width: 48px; height: 59px; margin: -6px 0 -8px; min-height: 0 !important; border: none !important; background: none !important; transform: rotate(3deg); filter: drop-shadow(0 2px 1px rgba(0,0,0,0.3)); }
 #homeBtn svg { width: 100%; height: 100%; display: block; }
+#setBtn svg { width: 18px; height: 18px; }
+#setPanel { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(30, 22, 12, 0.55); }
+#setPanel[hidden] { display: none; }
+#setPanel .sp-box { width: min(440px, 92vw); max-height: 92vh; overflow: auto; background: linear-gradient(#fbf5e4, #ecdfbf); border: 3px solid #6b5a45; border-radius: 12px; padding: 12px 16px 14px; color: #3b2d1d; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+#setPanel h3 { margin: 0 0 8px; font: 700 1.1rem var(--font-display); }
+#setPanel .sp-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(107,90,69,.25); font-weight: 700; }
+#setPanel .sp-row .sp-l { flex: 0 0 38%; min-width: 0; }
+#setPanel .sp-row input[type=range] { flex: 1; min-width: 0; accent-color: #c0392b; height: 28px; }
+#setPanel .sw { flex: 0 0 auto; width: 46px; height: 26px; border-radius: 13px; border: 2px solid #6b5a45; background: #c9bfa5; position: relative; cursor: pointer; padding: 0; }
+#setPanel .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 1px solid #6b5a45; transition: left .15s; }
+#setPanel .sw[aria-pressed=true] { background: #3f9a58; }
+#setPanel .sw[aria-pressed=true]::after { left: 22px; }
+#setPanel .sp-close { display: block; margin: 10px auto 0; font: 700 0.95rem var(--font-display); padding: 8px 26px; color: #fff; background: #c0392b; border: 2px solid #8e2a20; border-radius: 8px; cursor: pointer; }
+
 #homeBtn:active { transform: rotate(3deg) scale(0.94); }
 #sndBtn.off, #musBtn.off { opacity: 0.72; }
 #sndBtn svg, #musBtn svg { width: 18px; height: 18px; }
@@ -374,7 +388,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
         <div class="pl-stat money"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#f2c14e" stroke="#7a4f10" stroke-width="1.6"/><circle cx="13" cy="13" r="7.4" fill="none" stroke="#b9801f" stroke-width="1.2"/><path d="M13 8.4l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#b9801f"/></svg><span><small>Coins</small><b id="hMoney">0</b></span></div>
         <div class="pl-stat"><svg viewBox="0 0 26 26"><rect x="5" y="3" width="16" height="3.4" fill="#e9dfc6" stroke="#6b5a45" stroke-width="1.4"/><rect x="7.5" y="6.4" width="11" height="13.2" fill="#f6efdc" stroke="#6b5a45" stroke-width="1.4"/><path d="M11 7v12M15 7v12" stroke="#cdbf9c" stroke-width="1.2"/><rect x="5" y="19.6" width="16" height="3.4" fill="#e9dfc6" stroke="#6b5a45" stroke-width="1.4"/></svg><span><small>Decorum</small><b id="hLives">0</b></span></div>
         <div class="pl-stat"><svg viewBox="0 0 26 26"><path d="M7 3v21" stroke="#6b5a45" stroke-width="2" stroke-linecap="round"/><path d="M8 4h13l-3 4.5 3 4.5H8z" fill="#d6403a" stroke="#6b5a45" stroke-width="1.4" stroke-linejoin="round"/></svg><span><small>Wave</small><b id="hWave">0/10</b></span></div>
-        <div class="pl-btns"><button id="speedBtn" type="button" aria-label="Double speed">x2</button><button id="playBtn" type="button" class="ic on" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button><button id="pauseBtn" type="button" class="ic" aria-label="Pause"><svg viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3.2" height="11" rx="0.8" fill="currentColor"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="0.8" fill="currentColor"/></svg></button><button id="sndBtn" type="button"></button><button id="musBtn" type="button"></button><button id="homeBtn" type="button" aria-label="Home"><svg viewBox="0 0 40 49"><rect x="1" y="1" width="38" height="47" fill="#ffffff" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="2.2 2.2"/><rect x="5" y="5" width="30" height="39" fill="#3a7bc8"/><path d="M9 25 20 14l11 11M12 23.5V35h5.5v-7h5v7H28V23.5" fill="#ffd23f" stroke="#3b2d1d" stroke-width="1.3" stroke-linejoin="round"/><text x="20" y="41.2" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="5.4" font-weight="700" fill="#ffffff" data-notr="1">HOME</text></svg></button></div>
+        <div class="pl-btns"><button id="speedBtn" type="button" aria-label="Double speed">x2</button><button id="playBtn" type="button" class="ic on" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button><button id="pauseBtn" type="button" class="ic" aria-label="Pause"><svg viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3.2" height="11" rx="0.8" fill="currentColor"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="0.8" fill="currentColor"/></svg></button><button id="sndBtn" type="button"></button><button id="musBtn" type="button"></button><button id="setBtn" type="button" class="ic" aria-label="Settings" title="Settings"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.6v2.2M8 12.2v2.2M1.6 8h2.2M12.2 8h2.2M3.5 3.5l1.6 1.6M10.9 10.9l1.6 1.6M12.5 3.5l-1.6 1.6M5.1 10.9l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button id="homeBtn" type="button" aria-label="Home"><svg viewBox="0 0 40 49"><rect x="1" y="1" width="38" height="47" fill="#ffffff" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="2.2 2.2"/><rect x="5" y="5" width="30" height="39" fill="#3a7bc8"/><path d="M9 25 20 14l11 11M12 23.5V35h5.5v-7h5v7H28V23.5" fill="#ffd23f" stroke="#3b2d1d" stroke-width="1.3" stroke-linejoin="round"/><text x="20" y="41.2" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="5.4" font-weight="700" fill="#ffffff" data-notr="1">HOME</text></svg></button></div>
       </div>
       <div class="pc-stamps" aria-hidden="true">
         <svg class="postmark" viewBox="0 0 84 48" fill="none" stroke="currentColor" stroke-width="1.3">
@@ -429,6 +443,10 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
   <div class="help">Shortcuts: 1-4 pick a tower, Space starts the wave, Esc deselects. Tourists are your income: protect them from the hordes and they pay you when they arrive (and for every monument photo); overflowing bins, roadworks, stalls, walls and scooters can be cleared to free space.</div>
 </div>
 
+<div id="setPanel" hidden><div class="sp-box" role="dialog" aria-label="Settings"><h3>Settings</h3>
+<div class="sp-row"><span class="sp-l">Sound effects</span><button id="spSnd" class="sw" type="button" aria-label="Sound effects"></button><input id="spSndV" type="range" min="0" max="100" step="1" aria-label="Sound effects"></div>
+<div class="sp-row"><span class="sp-l">Music</span><button id="spMus" class="sw" type="button" aria-label="Music"></button><input id="spMusV" type="range" min="0" max="100" step="1" aria-label="Music"></div>
+<button id="spClose" class="sp-close" type="button">Close</button></div></div>
 <script>
 (function () {
   var CELL = 48, SC = 3, OUT = '#5b4a3a', TAU = 6.2832;
@@ -443,7 +461,8 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
   var ICON_SND = '<svg viewBox="0 0 16 16"><path d="M2 6h2.6L8 3v10L4.6 10H2z" fill="currentColor"/>', ICON_MUS = '<svg viewBox="0 0 16 16"><path d="M6 11.5V3.5l7-1.5v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="4.6" cy="11.8" rx="2.2" ry="1.7" fill="currentColor"/><ellipse cx="11.6" cy="10.3" rx="2.2" ry="1.7" fill="currentColor"/>';
   function setBtn(b, w, n, v) {
     var on = v === 'on', snd = b.id === 'sndBtn';
-    b.className = 'ic' + (on ? '' : ' off'); b.setAttribute('aria-label', snd ? 'Sound' : 'Music');
+    b.className = 'ic' + (on ? '' : ' off'); b.setAttribute('aria-label', snd ? 'Sound effects' : 'Music'); b.title = snd ? 'Sound effects' : 'Music';
+    if (snd) { var pts = [], q; for (q = 0; q < 16; q++) { var rr2 = q % 2 ? 3.4 : 7.2, aa = q / 16 * 6.2832 - 1.5708; pts.push((8 + Math.cos(aa) * rr2).toFixed(1) + ',' + (8 + Math.sin(aa) * rr2).toFixed(1)); } b.innerHTML = '<svg viewBox="0 0 16 16"><polygon points="' + pts.join(' ') + '" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round"/>' + (on ? '' : '<path d="M2 14L14 2" stroke="#b3261e" stroke-width="1.8" stroke-linecap="round"/>') + '</svg>'; return; }
     b.innerHTML = (snd ? ICON_SND + (on ? '<path d="M10.2 5.6q1.8 2.4 0 4.8M12 3.8q3.2 4.2 0 8.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' : '<path d="M10 5.5l4 5M14 5.5l-4 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>') : ICON_MUS + (on ? '' : '<path d="M2 14L14 2" stroke="#d6403a" stroke-width="1.8" stroke-linecap="round"/>')) + '</svg>';
   }
   var playBtn = $('playBtn'), pauseBtn = $('pauseBtn'), pauseTag = $('pauseTag'), paused = false;
@@ -453,7 +472,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
     v = !!v; if (v === paused) return;
     paused = v; updSpeed();
     if (paused) { musWasOn = SND.musicIsOn(); if (musWasOn) SND.musicStop(); sfx('pausa', 0); }
-    else if (musWasOn) { musWasOn = false; if (sndOn && musIdx > 0) SND.musicResume(); }
+    else if (musWasOn) { musWasOn = false; if (musPref && musIdx > 0) SND.musicResume(); }
   }
   setBtn(sndBtn,'Sound: ','Sfx ','on'); setBtn(musBtn,'Music: ','Mus ','off');
   var infoText = $('infoText'), upBtn = $('upBtn'), sellBtn = $('sellBtn');
@@ -665,7 +684,8 @@ function voxPlay(list) {
   if (!list || !list.length) return;
   var k = list[Math.floor(Math.random() * list.length)], a = voxLoad(k);
   if (!a) return;
-  try { a.currentTime = 0; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  if (window.__sndOn === false) return;
+  try { a.volume = window.__sfxV == null ? 1 : window.__sfxV; a.currentTime = 0; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
 }
 var SPR = (function () {
   var OUT = '#5b4a3a', TAU = 6.2832, SKIN = '#f3c9a5';
@@ -1965,7 +1985,7 @@ var SPRT = (function () {
 })();
 
 var SND = (function () {
-  var AC = null, master = null, vol = 0.7, custom = {}, musicTimer = null, musicNext = 0, musicStep = 0, musicOn = false;
+  var AC = null, master = null, mbus = null, sfxV = 1, musV = 1, vol = 0.7, custom = {}, musicTimer = null, musicNext = 0, musicStep = 0, musicOn = false;
 
   /* ---------- primitive di sintesi ---------- */
   function tone(c, out, t, o) {
@@ -2094,7 +2114,7 @@ var SND = (function () {
   function ctx() {
     if (!AC) {
       var C = window.AudioContext || window.webkitAudioContext; AC = new C();
-      master = AC.createGain(); master.gain.value = vol; master.connect(AC.destination);
+      master = AC.createGain(); master.gain.value = vol * sfxV; master.connect(AC.destination); mbus = AC.createGain(); mbus.gain.value = vol * musV; mbus.connect(AC.destination);
     }
     if (AC.state === 'suspended') AC.resume();
     return AC;
@@ -2129,7 +2149,9 @@ var SND = (function () {
     }
     d.fn(c, master, c.currentTime + 0.01);
   }
-  function setVolume(v) { vol = v; if (master) master.gain.value = v; }
+  function setVolume(v) { vol = v; if (master) master.gain.value = v * sfxV; if (mbus) mbus.gain.value = v * musV; }
+  function setSfxVol(v) { sfxV = Math.max(0, Math.min(1, v)); if (master) master.gain.value = vol * sfxV; }
+  function setMusVol(v) { musV = Math.max(0, Math.min(1, v)); if (mbus) mbus.gain.value = vol * musV; }
   function setCustom(id, file, done) {
     var r = new FileReader();
     r.onload = function () {
@@ -2191,17 +2213,17 @@ var SND = (function () {
       var i = musicStep % MEL.length, t = musicNext, k = i % 6;
       var LN = track.len;
       if (LN) {
-        if (MEL[i]) { var dd = E * LN[i] * 0.97; tone(c, master, t, { type: track.ld || 'square', f0: mtof(MEL[i]), dur: dd, hold: dd * 0.8, gain: track.ld === 'sawtooth' ? 0.035 : track.ld === 'triangle' ? 0.12 : 0.05, att: 0.01, vib: 3, vibf: 5.5 }); }
-        if (BAS[i]) tone(c, master, t, { type: 'triangle', f0: mtof(BAS[i]), dur: E * 3.8, hold: E * 3, gain: 0.16, att: 0.01 });
-        if (track.chd && track.chd[i]) tone(c, master, t, { type: 'square', f0: mtof(track.chd[i]), dur: E * 0.8, hold: E * 0.35, gain: 0.03, att: 0.005 });
-        if (track.prc) { if (track.prc[i]) noise(c, master, t, { dur: 0.03, type: 'highpass', f0: 6500, gain: track.prc[i] === 2 ? 0.07 : 0.03 }); }
-        else if (track.chd) { if (k === 0 || k === 2 || k === 3 || k === 5) noise(c, master, t, { dur: 0.03, type: 'highpass', f0: 6500, gain: k === 0 ? 0.07 : 0.035 }); }
-        else if (i % 2 === 0) noise(c, master, t, { dur: 0.03, type: 'highpass', f0: 6500, gain: i % 8 === 0 ? 0.07 : 0.03 });
+        if (MEL[i]) { var dd = E * LN[i] * 0.97; tone(c, mbus, t, { type: track.ld || 'square', f0: mtof(MEL[i]), dur: dd, hold: dd * 0.8, gain: track.ld === 'sawtooth' ? 0.035 : track.ld === 'triangle' ? 0.12 : 0.05, att: 0.01, vib: 3, vibf: 5.5 }); }
+        if (BAS[i]) tone(c, mbus, t, { type: 'triangle', f0: mtof(BAS[i]), dur: E * 3.8, hold: E * 3, gain: 0.16, att: 0.01 });
+        if (track.chd && track.chd[i]) tone(c, mbus, t, { type: 'square', f0: mtof(track.chd[i]), dur: E * 0.8, hold: E * 0.35, gain: 0.03, att: 0.005 });
+        if (track.prc) { if (track.prc[i]) noise(c, mbus, t, { dur: 0.03, type: 'highpass', f0: 6500, gain: track.prc[i] === 2 ? 0.07 : 0.03 }); }
+        else if (track.chd) { if (k === 0 || k === 2 || k === 3 || k === 5) noise(c, mbus, t, { dur: 0.03, type: 'highpass', f0: 6500, gain: k === 0 ? 0.07 : 0.035 }); }
+        else if (i % 2 === 0) noise(c, mbus, t, { dur: 0.03, type: 'highpass', f0: 6500, gain: i % 8 === 0 ? 0.07 : 0.03 });
       } else {
-      if (MEL[i]) tone(c, master, t, { type: 'square', f0: mtof(MEL[i]), dur: E * 1.8, gain: 0.05, att: 0.01 });
-      if (BAS[i]) tone(c, master, t, { type: 'triangle', f0: mtof(BAS[i]), dur: E * 2.8, gain: 0.16, att: 0.01 });
-      if (k === 0 || k === 3) tone(c, master, t, { type: 'square', f0: mtof(BAS[i] ? BAS[i] + 24 : 93), dur: E * 0.5, gain: 0.015, att: 0.005 });
-      if (k === 0 || k === 2 || k === 4) noise(c, master, t, { dur: 0.04, type: 'highpass', f0: 6500, gain: k === 0 ? 0.07 : 0.04 });
+      if (MEL[i]) tone(c, mbus, t, { type: 'square', f0: mtof(MEL[i]), dur: E * 1.8, gain: 0.05, att: 0.01 });
+      if (BAS[i]) tone(c, mbus, t, { type: 'triangle', f0: mtof(BAS[i]), dur: E * 2.8, gain: 0.16, att: 0.01 });
+      if (k === 0 || k === 3) tone(c, mbus, t, { type: 'square', f0: mtof(BAS[i] ? BAS[i] + 24 : 93), dur: E * 0.5, gain: 0.015, att: 0.005 });
+      if (k === 0 || k === 2 || k === 4) noise(c, mbus, t, { dur: 0.04, type: 'highpass', f0: 6500, gain: k === 0 ? 0.07 : 0.04 });
       }
       musicNext += E; musicStep++;
     }
@@ -2251,10 +2273,11 @@ var SND = (function () {
       cb({ id: id, peak: pk, secs: last / sr, bad: bad });
     });
   }
-  return { defs: DEFS, play: play, setVolume: setVolume, setCustom: setCustom, clearCustom: clearCustom, hasCustom: hasCustom, musicStart: musicStart, musicStop: musicStop, musicResume: musicResume, musicIsOn: musicIsOn, setTrack: setTrack, crowd: crowd, crowdIsOn: function () { return crowdOn; }, render: render, unlock: unlock };
+  return { defs: DEFS, play: play, setVolume: setVolume, setCustom: setCustom, clearCustom: clearCustom, hasCustom: hasCustom, setSfxVol: setSfxVol, setMusVol: setMusVol, musicStart: musicStart, musicStop: musicStop, musicResume: musicResume, musicIsOn: musicIsOn, setTrack: setTrack, crowd: crowd, crowdIsOn: function () { return crowdOn; }, render: render, unlock: unlock };
 })();
 
-  var sndOn = true, sndLast = {}, musIdx = 0;
+  var SETV = menuRead(), sndOn = SETV.snd !== false, sndLast = {}, musIdx = 0, sfxVol = SETV.sfxV == null ? 1 : Math.max(0, Math.min(1, SETV.sfxV / 100)), musVol = SETV.musV == null ? 1 : Math.max(0, Math.min(1, SETV.musV / 100));
+  SND.setSfxVol(sfxVol); SND.setMusVol(musVol); window.__sndOn = sndOn; window.__sfxV = sfxVol;
   var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
   SND.setVolume(0.6);
   function sfx(id, gap) {
@@ -3946,23 +3969,49 @@ var SND = (function () {
     if (selected) upgradeTower(selected);
   });
   sellBtn.addEventListener('click', function () { if (selected) sellTower(selected); });
-  sndBtn.addEventListener('click', function () { sndOn = !sndOn; setBtn(sndBtn,'Sound: ','Sfx ',sndOn ? 'on' : 'off'); if (!sndOn) { SND.musicStop(); musIdx = 0; setBtn(musBtn,'Music: ','Mus ','off'); } else { sfx('click', 0); musApply(false); } });
+  function saveSet() { var d = menuRead(); d.snd = sndOn; d.mus = musPref; d.sfxV = Math.round(sfxVol * 100); d.musV = Math.round(musVol * 100); menuWrite(d); }
+  function toggleSfx() { sndOn = !sndOn; window.__sndOn = sndOn; setBtn(sndBtn, '', '', sndOn ? 'on' : 'off'); saveSet(); if (sndOn) sfx('click', 0); else if (typeof spSync === 'function') spSync(); }
+  sndBtn.addEventListener('click', toggleSfx);
   /* one song per stage: Circo Massimo = stornello, Centro = swing, Fori = the only romantic one, Colosseo = tarantella */
-  var STAGE_SONG = ['serenata', 'tarantella', 'valzer', 'pizzica', 'festa'], musPref = true, musGesture = false;
+  var STAGE_SONG = ['serenata', 'tarantella', 'valzer', 'pizzica', 'festa'], musPref = SETV.mus !== false, musGesture = false;
   function stageSong() { return STAGE_SONG[stageIdx] || 'stornello'; }
   function songName(k) { for (var i = 0; i < MUSICHE.length; i++) if (MUSICHE[i][0] === k) return MUSICHE[i][1]; return k; }
   function musApply(announce) {
-    if (!sndOn || !musPref) { SND.musicStop(); musIdx = 0; setBtn(musBtn,'Music: ','Mus ','off'); return; }
+    if (!musPref) { SND.musicStop(); musIdx = 0; setBtn(musBtn,'Music: ','Mus ','off'); return; }
     SND.setTrack(stageSong()); musIdx = 1;
     if (musGesture && !paused) { if (SND.musicIsOn()) SND.musicStop(); SND.musicStart(); }
-    setBtn(musBtn,'Music: ','Mus ','on'); if (announce) flash('Music: ' + songName(stageSong()));
+    setBtn(musBtn,'Music: ','Mus ','on'); saveSet(); if (announce) flash('Music: ' + songName(stageSong()));
   }
   window.__musApply = musApply;
-  document.addEventListener('pointerdown', function () { if (!musGesture) { musGesture = true; if (sndOn && musPref && !SND.musicIsOn() && !paused) { SND.setTrack(stageSong()); SND.musicStart(); } } }, true);
+  document.addEventListener('pointerdown', function () { if (!musGesture) { musGesture = true; if (musPref && !SND.musicIsOn() && !paused) { SND.setTrack(stageSong()); SND.musicStart(); } } }, true);
   musBtn.addEventListener('click', function () {
-    if (!sndOn) { flash('Turn the sound on first.'); return; }
-    musPref = !musPref; musGesture = true; musApply(true); if (!musPref) flash('Music off.');
+    musPref = !musPref; musGesture = true; musApply(true); if (!musPref) { flash('Music off.'); saveSet(); }
   });
+  var setBtnEl = $('setBtn'), setPanel = $('setPanel'), spSnd = $('spSnd'), spMus = $('spMus'), spSndV = $('spSndV'), spMusV = $('spMusV'), spWasPaused = false;
+  function spSync() { spSnd.setAttribute('aria-pressed', sndOn ? 'true' : 'false'); spMus.setAttribute('aria-pressed', musPref ? 'true' : 'false'); spSndV.value = Math.round(sfxVol * 100); spMusV.value = Math.round(musVol * 100); }
+  function spOpen() {
+    if (!setPanel.hidden || over) return;
+    spWasPaused = paused; if (!paused) setPaused(true);
+    if (musWasOn && musPref && musGesture) SND.musicResume();
+    spSync(); setPanel.hidden = false;
+  }
+  function spClose() {
+    setPanel.hidden = true;
+    if (spWasPaused) { if (SND.musicIsOn()) SND.musicStop(); } else setPaused(false);
+  }
+  setBtnEl.addEventListener('click', spOpen); $('spClose').addEventListener('click', spClose);
+  setPanel.addEventListener('click', function (e) { if (e.target === setPanel) spClose(); });
+  spSnd.addEventListener('click', function () { toggleSfx(); spSync(); });
+  spMus.addEventListener('click', function () {
+    musPref = !musPref; musGesture = true; musApply(false); saveSet();
+    if (musPref && paused) { SND.setTrack(stageSong()); if (!SND.musicIsOn()) SND.musicStart(); musWasOn = true; }
+    spSync();
+  });
+  spSndV.addEventListener('input', function () { sfxVol = spSndV.value / 100; SND.setSfxVol(sfxVol); window.__sfxV = sfxVol; });
+  spSndV.addEventListener('change', function () { saveSet(); if (sndOn) sfx('click', 0); });
+  spMusV.addEventListener('input', function () { musVol = spMusV.value / 100; SND.setMusVol(musVol); });
+  spMusV.addEventListener('change', saveSet);
+  setBtn(sndBtn, '', '', sndOn ? 'on' : 'off');
   waveBtn.addEventListener('click', startWave);
   var fsBtn = $('fsBtn');
   function setImm(on) { document.body.classList.toggle('imm', on); fsBtn.textContent = on ? 'Exit full screen' : 'Full screen'; if (on) window.scrollTo(0, 1); }
@@ -5650,7 +5699,6 @@ var SND = (function () {
 })();
 </script>
     <script>
-    try { var m = JSON.parse(localStorage.getItem('cd-menu') || 'null'); if (m && m.snd === false) document.getElementById('sndBtn').click(); } catch (e) {}
     document.addEventListener('click', function () { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }, { once: true });
     if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
     </script>
