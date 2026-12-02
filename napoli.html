@@ -1828,7 +1828,16 @@ var SND = (function () {
   var TRK_FESTA = {"E":0.12,"n":128,"mel":[64,67,72,67,71,74,71,67,64,67,72,76,74,0,71,67,65,69,72,69,64,67,72,67,71,74,77,74,72,0,0,0,76,79,84,79,83,86,83,79,76,79,84,88,86,0,83,79,77,81,84,81,76,79,84,79,83,86,89,86,84,0,0,0,64,67,72,67,71,74,71,67,64,67,72,76,74,0,71,67,65,69,72,69,64,67,72,67,71,74,77,74,72,0,0,0,76,79,84,79,83,86,83,79,76,79,84,88,86,0,83,79,77,81,84,81,76,79,84,79,83,86,89,86,84,0,0,0],"len":[1,1,1,1,1,1,1,1,1,1,1,1,2,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,2,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,2,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,2,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,0,0,0],"bas":[36,0,43,0,43,0,50,0,36,0,43,0,43,0,50,0,41,0,48,0,36,0,43,0,43,0,50,0,36,0,43,0,36,0,43,0,43,0,50,0,36,0,43,0,43,0,50,0,41,0,48,0,36,0,43,0,43,0,50,0,36,0,43,0,36,0,43,0,43,0,50,0,36,0,43,0,43,0,50,0,41,0,48,0,36,0,43,0,43,0,50,0,36,0,43,0,36,0,43,0,43,0,50,0,36,0,43,0,43,0,50,0,41,0,48,0,36,0,43,0,43,0,50,0,36,0,43,0],"chd":[0,52,0,55,0,59,0,62,0,52,0,55,0,59,0,62,0,57,0,60,0,52,0,55,0,59,0,62,0,52,0,55,0,52,0,55,0,59,0,62,0,52,0,55,0,59,0,62,0,57,0,60,0,52,0,55,0,59,0,62,0,52,0,55,0,52,0,55,0,59,0,62,0,52,0,55,0,59,0,62,0,57,0,60,0,52,0,55,0,59,0,62,0,52,0,55,0,52,0,55,0,59,0,62,0,52,0,55,0,59,0,62,0,57,0,60,0,52,0,55,0,59,0,62,0,52,0,55],"prc":[2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1,2,1,1,1],"ld":"sawtooth"};
   TRACKS.tarantella = TRK_TARANTELLA; TRACKS.valzer = TRK_VALZER; TRACKS.marcetta = TRK_MARCETTA; TRACKS.serenata = TRK_SERENATA; TRACKS.swing = TRK_SWING; TRACKS.pizzica = TRK_PIZZICA; TRACKS.fori = TRK_FORI; TRACKS.festa = TRK_FESTA;
   TRACKS.saltarello = TRACKS.roma; TRACKS.stornello = TRACKS_STORNELLO; TRACKS.canta = TRACKS_ROMA_CANTA; TRACKS.roma = TRACKS_STORNELLO;
+  TRACKS.centro = { file: 'audio/centro_storico.mp3', E: 0.14, mel: [], bas: [], len: [] };
   var track = TRACKS.roma;
+  var songBuf = {}, songSrc = null, songGain = null;
+  function songStop() { if (songSrc) { try { songSrc.stop(); } catch (e) {} try { songSrc.disconnect(); } catch (e) {} songSrc = null; } }
+  function songPlay() {
+    var f = track.file; if (!f || !musicOn) return; var c = ctx();
+    if (songBuf[f]) { songStop(); songGain = songGain || c.createGain(); songGain.gain.value = 0.55; songGain.connect(master); songSrc = c.createBufferSource(); songSrc.buffer = songBuf[f]; songSrc.loop = true; songSrc.connect(songGain); songSrc.start(); return; }
+    if (songBuf[f] === 0) return; songBuf[f] = 0;
+    fetch(f).then(function (r) { return r.arrayBuffer(); }).then(function (b) { c.decodeAudioData(b, function (buf) { songBuf[f] = buf; if (musicOn && track.file === f) songPlay(); }, function () { songBuf[f] = 0; }); }).catch(function () { songBuf[f] = undefined; });
+  }
   function setTrack(name) { if (TRACKS[name]) { track = TRACKS[name]; musicStep = 0; } }
   function musicSchedule() {
     var c = AC, E = track.E, MEL = track.mel, BAS = track.bas;
@@ -1851,9 +1860,9 @@ var SND = (function () {
       musicNext += E; musicStep++;
     }
   }
-  function musicStart() { if (musicOn) return; var c = ctx(); musicOn = true; musicStep = 0; musicNext = c.currentTime + 0.05; musicSchedule(); musicTimer = setInterval(musicSchedule, 60); }
-  function musicStop() { musicOn = false; clearInterval(musicTimer); }
-  function musicResume() { if (musicOn) return; var c = ctx(); musicOn = true; musicNext = c.currentTime + 0.05; musicSchedule(); musicTimer = setInterval(musicSchedule, 60); }
+  function musicStart() { if (musicOn) return; var c = ctx(); musicOn = true; musicStep = 0; if (track.file) { songPlay(); return; } musicNext = c.currentTime + 0.05; musicSchedule(); musicTimer = setInterval(musicSchedule, 60); }
+  function musicStop() { musicOn = false; clearInterval(musicTimer); songStop(); }
+  function musicResume() { if (musicOn) return; var c = ctx(); musicOn = true; if (track.file) { songPlay(); return; } musicNext = c.currentTime + 0.05; musicSchedule(); musicTimer = setInterval(musicSchedule, 60); }
   function musicIsOn() { return musicOn; }
   /* ---------- stadium crowd: murmur, roars, whistles and a clapping chant (only on stages with crowd:true) ---------- */
   var crowdOn = false, crowdTimer = null, crowdNext = 0, crowdBeat = 0, crowdRoarAt = 0, crowdWhAt = 0, crowdChantAt = 0, crowdChant = -1;
@@ -1900,7 +1909,7 @@ var SND = (function () {
 })();
 
   var sndOn = true, sndLast = {}, musIdx = 0;
-  var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
+  var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['centro', 'Historic Center Song'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
   SND.setVolume(0.6);
   function sfx(id, gap) {
     if (!sndOn) return;
@@ -1917,7 +1926,7 @@ var SND = (function () {
     suppli:     { name: 'Pizza Maker', cost: 50,  range: 100, dmg: 7,  rate: 2.6, speed: 380, color: '#d6403a', desc: 'Fast fire rate, low damage. Great against gulls and vandals, weak against car bodywork and scooters. Can hit flyers. Tomato splashes fly past the pizza and hit nearby enemies',
                   lv: ['Pizza Apprentice', 'Pizzaiolo', 'Master Pizzaiolo'], special: 'Double pizza: every third shot throws two.' },
     gladiatore: { name: 'Pulcinella',        cost: 100, range: 70,  dmg: 30, rate: 1.1, speed: 700, color: '#6b6f8a', ground: true, sweep: true, desc: 'Whirls his stick and hits every ground enemy around him. Good against scooters and cars. Short range, cannot reach flyers',
-                  lv: ['Street Prankster', 'Pulcinella with Stick', 'Pulcinella Maestro'], special: 'Gotcha! Enemies under 20% health fall in one hit (bosses excluded).' },
+                  lv: ['Street Prankster', 'Pulcinella with Stick', 'Pulcinella Maestro'], special: 'Carnival! Streamers and confetti burst around him and hit every ground enemy nearby.' },
     vigile:     { name: 'Traffic Warden',     cost: 150, range: 80,  dmg: 0,  rate: 0.5, speed: 300, color: '#3a5ca8', slowAura: true, ground: true, desc: 'Whistle: slows the traffic down. No damage of its own, best next to other towers. Flyers ignore it',
                   lv: ['Neighborhood Warden', 'Warden with Baton', 'Commander on the Podium'], special: 'Commander: the strongest slowdown on the road.' },
     netturbino: { name: 'Garbage Collector', cost: 60, range: 82, dmg: 5, rate: 1.3, speed: 330, color: '#2f9a58', trash: true, desc: 'Clears trash and graffiti. Cheap but weak damage. Also hits flyers',
@@ -2311,6 +2320,7 @@ var SND = (function () {
 
   /* ---------- Special move: every tower charges a bar; when full a star appears above it and a tap fires the special ---------- */
   var SP_BURST = false;
+  var SP_CONF = true;
   /* ---------- Tower health (Milan only; off in the other cities) ---------- */
   var TOWER_HP = false, TOWER_HIT = {};
   function twMax(t) { return 100 * (1 + 0.25 * (t.level - 1)); }
@@ -2344,7 +2354,7 @@ var SND = (function () {
   var SP_BASE = 60, SP_STEP = 3, later = [], spfx = [], spHinted = false;
   function spCd(t) { return Math.max(38, SP_BASE - SP_STEP * upLv(t.type)); }
   function spReady(t) { return t.type !== 'netturbino' && (t.sp || 0) >= spCd(t); }
-  function spStarPos(t) { return t.y - 38 < 56 ? { x: t.x + 26, y: t.y + 30 } : { x: t.x, y: t.y - 38 }; }
+  function spStarPos(t) { return { x: t.x, y: Math.max(t.y - 38, 15) }; }
   function spBoss(e) { return e.kind === 'superboss'; }
   function spHit(e, dmg, type, lv, stun) {
     if (e.dead || e.friend) return;
@@ -2411,6 +2421,16 @@ var SND = (function () {
     } else if (ty === 'gladiatore') {
       cand = spEnemies(t.x, t.y, 150, false);
       if (!cand.length) { flash('No enemies in range.'); return false; }
+      if (SP_CONF) {
+        var cr = 150, rib = [], cpc = [], ci;
+        var CCOL = ['#e8453c', '#f5c542', '#3aa0e8', '#58c26a', '#c45be0', '#ff8a3d'];
+        for (ci = 0; ci < 18; ci++) rib.push({ a: ci / 18 * TAU + Math.random() * 0.2, col: CCOL[ci % 6], ph: Math.random() * 6, ln: 0.75 + Math.random() * 0.25 });
+        for (ci = 0; ci < 70; ci++) cpc.push({ a: Math.random() * TAU, r: Math.sqrt(Math.random()) * cr, col: CCOL[ci % 6], d: 0.25 + Math.random() * 0.6, h: 30 + Math.random() * 40, rot: Math.random() * 6 });
+        spfx.push({ k: 'confetti', x: t.x, y: t.y - 10, R: cr, rib: rib, pcs: cpc, t: 0, life: 2 });
+        [[0.2, 70], [0.45, 110], [0.7, 150], [1.0, 150]].forEach(function (pu) { later.push({ at: gclock + pu[0], fn: function () { spEnemies(t.x, t.y, pu[1], false).forEach(function (en) { spHit(en, 22 * mul, 'gladiatore', lv, 0); }); } }); });
+        spRing(t.x, t.y, 15, 150, '#f5c542', 0.7, 5);
+        sfx('gladiatore_colpo', 0); ok = true;
+      } else {
       var nk = 12 + 2 * (lv - 1), kq;
       for (kq = 0; kq < nk; kq++) (function (q) {
         later.push({ at: gclock + q * 0.12, fn: function () {
@@ -2422,6 +2442,7 @@ var SND = (function () {
       })(kq);
       spRing(t.x, t.y, 15, 150, '#8a90b8', 0.5, 5);
       sfx('gladiatore_colpo', 0); ok = true;
+      }
     } else if (ty === 'vigile') {
       var vr = 95 + 35 * (lv - 1);
       cand = spEnemies(t.x, t.y, vr, false);
@@ -2481,6 +2502,21 @@ var SND = (function () {
           g.fillStyle = 'rgba(70,30,100,' + al.toFixed(2) + ')'; g.font = '700 14px sans-serif'; g.textAlign = 'center';
           for (var m3 = 0; m3 < 5; m3++) { var an = m3 * 1.256 + j * 0.7 + f.t * 0.6; g.fillText(m3 % 2 ? '\u266B' : '\u266A', f.x + Math.cos(an) * rq, f.y + Math.sin(an) * rq + 4); }
         }
+      } else if (f.k === 'confetti') {
+        var qq = Math.min(1, f.t / 0.7), fa = Math.max(0, Math.min(1, (f.life - f.t) / 0.5)), ri, pi3;
+        g.lineCap = 'round';
+        for (ri = 0; ri < f.rib.length; ri++) {
+          var rb = f.rib[ri], dx = Math.cos(rb.a), dy = Math.sin(rb.a) * 0.85, nx = -dy, ny = dx, last = null;
+          g.strokeStyle = rb.col; g.lineWidth = 3.2; g.globalAlpha = 0.9 * fa; g.beginPath();
+          for (pi3 = 0; pi3 <= 16; pi3++) { var u = pi3 / 16 * qq * rb.ln, off = Math.sin(u * 9 + f.t * 12 + rb.ph) * 9 * u, px3 = f.x + (dx * u * f.R) + nx * off, py3 = f.y + (dy * u * f.R) + ny * off; if (pi3 === 0) g.moveTo(px3, py3); else g.lineTo(px3, py3); }
+          g.stroke();
+        }
+        for (pi3 = 0; pi3 < f.pcs.length; pi3++) {
+          var cp = f.pcs[pi3], cq = (f.t - cp.d) / 1.0; if (cq <= 0 || cq > 1) continue;
+          var cx2 = f.x + Math.cos(cp.a) * cp.r, cy2 = f.y + Math.sin(cp.a) * cp.r * 0.85 + 6 + cq * 18 - Math.sin(Math.min(1, cq * 1.6) * Math.PI) * cp.h;
+          g.save(); g.translate(cx2, cy2); g.rotate(cp.rot + cq * 8); g.globalAlpha = Math.min(1, (1 - cq) * 2.2); g.fillStyle = cp.col; g.fillRect(-3, -1.8, 6, 3.6); g.restore();
+        }
+        g.globalAlpha = 1;
       } else if (f.k === 'sprinkle') {
         f.pcs.forEach(function (pc) {
           var q = (f.t - pc.d) / pc.dur; if (q < 0) return;
