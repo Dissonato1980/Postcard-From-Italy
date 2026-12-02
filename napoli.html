@@ -1934,7 +1934,7 @@ var SND = (function () {
 
   var SETV = menuRead(), sndOn = SETV.snd !== false, sndLast = {}, musIdx = 0, sfxVol = SETV.sfxV == null ? 1 : Math.max(0, Math.min(1, SETV.sfxV / 100)), musVol = SETV.musV == null ? 1 : Math.max(0, Math.min(1, SETV.musV / 100));
   SND.setSfxVol(sfxVol); SND.setMusVol(musVol); window.__sndOn = sndOn; window.__sfxV = sfxVol;
-  var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['centro', 'Historic Center Song'], ['spaghi', 'Se famo du spaghi'], ['marcetta_t', 'Marcetta de Trastevere'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
+  var MUSICHE = [['stornello', 'Roman Stornello'], ['tarantella', 'Tarantella'], ['valzer', 'Tavern Waltz'], ['marcetta', 'Piazza March'], ['saltarello', 'Saltarello'], ['serenata', 'Trastevere Serenade'], ['swing', 'Trastevere Swing'], ['centro', 'Serenata der lungo Tevere'], ['spaghi', 'Se famo du spaghi'], ['marcetta_t', 'Marcetta de Trastevere'], ['pizzica', 'Pizzica'], ['fori', 'Stroll Through the Forums'], ['festa', 'Square Festival']];
   SND.setVolume(0.6);
   function sfx(id, gap) {
     if (!sndOn) return;
