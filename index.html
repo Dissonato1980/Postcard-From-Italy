@@ -191,9 +191,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .up[disabled] { background: #b8ae98; border-color: #7a6e58; box-shadow: 0 .35cqw 0 #7a6e58; cursor: not-allowed; }
 
 /* Store */
-.store { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.4cqw; }
-.lcol { display: flex; flex-direction: column; gap: 1.6cqw; min-height: auto; }
-.lcol .prem { flex: 1 0 auto; min-height: 0; }
+.store { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 2.4cqw; }
+.lcol { display: flex; flex-direction: column; gap: 1.6cqw; min-height: 0; }
+.lcol .prem { flex: 1 1 auto; min-height: min-content; }
+.lcol .noads { flex: none; }
 .noads { display: flex; align-items: center; gap: 1.6cqw; padding: 1.2cqw 2cqw; text-align: left; background: linear-gradient(#f8f1de, #e6d9b8); border: .35cqw solid var(--line); border-radius: 1.1cqw; box-shadow: 0 .4cqw 0 rgba(0,0,0,.25); }
 .noads svg { width: 4.4cqw; height: 4.4cqw; flex: none; }
 .noads b { display: block; font: 800 2cqw var(--font-display); }
@@ -218,8 +219,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .prem { position: relative; display: flex; flex-direction: column; gap: 1cqw; padding: 2cqw 2.4cqw; background: linear-gradient(#fff3c9, #f6dc8c); border: .4cqw solid #8a5d0c; border-radius: 1.2cqw; box-shadow: 0 .6cqw 0 rgba(120,80,10,.4); }
 .prem h3 { margin: 0; font: 400 4cqw var(--font-comic); letter-spacing: .05em; color: #7b1c18; }
 .prem p { margin: 0; font-size: 1.6cqw; line-height: 1.35; }
-.chips { display: flex; flex-wrap: wrap; gap: .8cqw; }
-.chips span { font: 700 1.35cqw var(--font-display); padding: .4cqw 1.2cqw; background: #fffaf0; border: .2cqw solid var(--line); border-radius: 5cqw; }
+.chips { display: flex; flex-wrap: wrap; gap: .6cqw; }
+.chips span { font: 700 1.22cqw var(--font-display); padding: .35cqw 1cqw; background: #fffaf0; border: .2cqw solid var(--line); border-radius: 5cqw; }
 .buy { margin-top: auto; align-self: flex-start; display: flex; align-items: center; gap: 1.6cqw; padding: 1cqw 3cqw; font: 400 3.4cqw var(--font-comic); letter-spacing: .06em; color: #fff; background: linear-gradient(#ee5a4f, var(--red)); border: .35cqw solid #7b1c18; border-radius: 1.2cqw; box-shadow: 0 .5cqw 0 #7b1c18; }
 .buy small { font: 700 1.5cqw var(--font-display); letter-spacing: 0; background: #fff; color: #7b1c18; padding: .3cqw 1cqw; border-radius: 5cqw; }
 .buy:active { transform: translateY(.4cqw); }
@@ -348,7 +349,7 @@ select { font: 700 1.7cqw var(--font-display); color: var(--ink); background: #f
       <button class="tile" data-go="cards"><svg viewBox="0 0 24 24" fill="none" stroke="#3b2d1d" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="1.5" fill="#fff"/><rect x="5.5" y="7" width="7" height="10" fill="#f2c14e"/><path d="M14.5 8h4M14.5 11h4M14.5 14h2.5"/></svg>Collection</button>
     </div>
   </div>
-  <div class="ver">v85 · test build</div>
+  <div class="ver">v86 · test build</div>
 
   <!-- ALBUM -->
   <section class="panel" id="p-album">
@@ -425,7 +426,7 @@ select { font: 700 1.7cqw var(--font-display); color: var(--ink); background: #f
 
   <div class="modal" id="m-card"><div class="cbox"><img id="mcImg" alt=""><div class="cbt"><button class="pr" id="mcSave">Save postcard</button><button id="mcFmt">Horizontal version</button><button data-close>Close</button></div></div></div>
   <div class="modal" id="m-lock"><div class="note"><h3>Premium postcard</h3><p id="lockTxt"></p><div class="bt"><button data-close>Not now</button><button class="pr" id="lockGo">See Premium</button></div></div></div>
-  <div class="modal" id="m-info"><div class="note"><h3>Postcard from Italy</h3><p>City Defense · test build v85<br>Made with love for Italian cities.<br><br><u>Privacy policy</u> · <u>Terms of use</u></p><div class="bt"><button class="pr" data-close>Close</button></div></div></div>
+  <div class="modal" id="m-info"><div class="note"><h3>Postcard from Italy</h3><p>City Defense · test build v86<br>Made with love for Italian cities.<br><br><u>Privacy policy</u> · <u>Terms of use</u></p><div class="bt"><button class="pr" data-close>Close</button></div></div></div>
   <div class="modal" id="m-ad"><div class="adbox"><span class="lb">Sponsored · demo video</span><div class="bigp">Your ad plays here</div><div class="bar"><i id="adBar"></i></div><button id="adCollect" disabled>Watching… 3</button></div></div>
   <div class="toast" id="toast"></div>
 </div>
