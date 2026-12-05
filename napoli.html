@@ -504,7 +504,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
   var STAGES = [
     {
       id: 'mare', name: 'Lungomare', diff: 'Easy', cols: 18, rows: 15,
-      rules: { money: 120, lives: 25, waves: 15, hpGrowth: 0.10, hpMul: 1.0, countMul: 1.15, tourMul: 0.4, speedMul: 1.1, gapMul: 1.0 },
+      rules: { money: 120, lives: 25, waves: 15, hpGrowth: 0.10, hpMul: 1.0, countMul: 1.4, tourMul: 0.4, speedMul: 1.1, gapMul: 0.95 },
       path: marePath, paint: paintMare, deco: [[17, 14]],
       goals: [{ key: 'castelovo', name: "Castel dell'Ovo", c: 13, r: 12, w: 3, h: 3 }],
       hint: "The hordes come down the seafront and head for Castel dell'Ovo. Next stop: Spaccanapoli.",
@@ -521,7 +521,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
     {
       id: 'spacca', name: 'Spaccanapoli', diff: 'Medium', cols: 18, rows: 15,
       hint: "They start from Castel dell'Ovo and come down the narrow alleys to Galleria Umberto I. Two roads cross in the middle and meet before the end.",
-      rules: { money: 150, lives: 25, waves: 17, hpGrowth: 0.13, hpMul: 1.3, countMul: 1.45, tourMul: 0.4, speedMul: 1.1, gapMul: 0.95 },
+      rules: { money: 150, lives: 25, waves: 17, hpGrowth: 0.13, hpMul: 1.3, countMul: 1.65, tourMul: 0.4, speedMul: 1.1, gapMul: 0.9 },
       paths: spaccaPaths, paint: paintSpacca, deco: [[0, 5]],
       starts: [{ key: 'castelovo', name: "Castel dell'Ovo", c: 7, r: 0, w: 3, h: 2 }],
       goals: [{ key: 'galleria', name: 'Galleria Umberto I', c: 8, r: 13, w: 3, h: 2 }],
@@ -2332,7 +2332,7 @@ var SND = (function () {
     if (dOff == null && !quiet && en.k === 'piccione') sfx(en.t === 1 ? 'piccione_tubare' : 'gabbiano_verso', 900);
     var sc = d.friend ? 1 : en.t === 1 ? hpScale : 1 + (hpScale - 1) * 0.5, hp = Math.round(d.hp * sc * (d.friend ? 1 : (R.hpMul || 1) * 1.12));
     enemies.push({
-      kind: en.k, tier: en.t, def: d, friend: !!d.friend, pay: d.pay || 0, atk: (ATK[en.k] || 0) * ATKT[en.t - 1], hp: hp, max: hp, speed: d.speed * (d.friend ? 1 : R.speedMul * Math.min(1, 0.72 + wave * 0.04)), reward: Math.max(1, Math.round(d.reward * (en.k === 'piccione' && en.t === 1 ? 1 : 1.4) * 0.75)), r: d.r, hitR: d.r * 0.5,
+      kind: en.k, tier: en.t, def: d, friend: !!d.friend, pay: d.pay || 0, atk: (ATK[en.k] || 0) * ATKT[en.t - 1], hp: hp, max: hp, speed: d.speed * (d.friend ? 1 : R.speedMul * Math.min(1, 0.72 + wave * 0.04)), reward: Math.max(1, Math.round(d.reward * (en.k === 'piccione' && en.t === 1 ? 1 : 1.4) * 0.75 * ECON)), r: d.r, hitR: d.r * 0.5,
       color: ECOL[en.k], d: start, pi: pi, x: PS[pi].pts[0].x, y: PS[pi].pts[0].y, slowT: 0, stopT: 0, boostT: 0, boostMul: 1, safe: !d.friend,
       honkT: d.honk ? d.honk.every * 0.5 : 0, seen: {}, ph: Math.random() * 10, face: 1, dead: false, lane: lane, big: en.t === 3
     });
@@ -2389,9 +2389,12 @@ var SND = (function () {
   function spReady(t) { return t.type !== 'netturbino' && (t.sp || 0) >= spCd(t); }
   function spStarPos(t) { return { x: t.x, y: Math.max(t.y - 38, 15) }; }
   function spBoss(e) { return e.kind === 'superboss'; }
+  var SPVEH = { auto: 1, cinghiale: 1 }; /* scooters count as vehicles too */
+  var ECON = 0.7; /* all income -30% */
   function spHit(e, dmg, type, lv, stun) {
     if (e.dead || e.friend) return;
-    var bs = spBoss(e); hit(e, bs ? dmg * 0.5 : dmg, type, lv);
+    var bs = spBoss(e); if (SPVEH[e.kind] && type !== 'stornellatore') dmg *= 0.5; /* confetti, rice and pizza do not dent bodywork */
+    hit(e, bs ? dmg * 0.5 : dmg, type, lv);
     /* special moves never freeze the hordes: no stop */
   }
   function spEnemies(x, y, r, air) {
@@ -2675,7 +2678,7 @@ var SND = (function () {
   }
   function destroyMon(m) {
     m.dead = true; sfx('monumento_demolito', 300);
-    money += m.reward; lives -= m.penalty;
+    var mrw = Math.round(m.reward * ECON); money += mrw; lives -= m.penalty;
     for (var cc = m.c; cc < m.c + m.w; cc++)
       for (var rr = m.r; rr < m.r + m.h; rr++)
         for (var q = 0; q < 7; q++)
@@ -2683,7 +2686,7 @@ var SND = (function () {
     fx.push({ k: 'boom', x: m.x, y: m.y, t: 0, life: 0.6, rad: Math.max(m.w, m.h) * CELL * 0.6 });
     if (selMon === m) selMon = null;
     lastHud = '';
-    flash(m.name + ' cleared: +' + m.reward + ' coins. You can build here now.');
+    flash(m.name + ' cleared: +' + mrw + ' coins. You can build here now.');
   }
   function update(dt) {
     var i, j, e, t, p, m;
@@ -2711,7 +2714,7 @@ var SND = (function () {
         for (j = 0; j < monuments.length; j++) {
           m = monuments[j]; if (m.dead || !m.prot) continue;
           var dm = distToRect(e.x, e.y, m);
-          if (d0.selfie && !e.seen[m.seed] && dm < CELL * 1.1 && (m.dirt || 0) < 1) { e.seen[m.seed] = 1; if (Math.random() < 0.7) { e.stopT = d0.selfie; spd = 0; fx.push({ k: 'cam', x: e.x, y: e.y - 26, t: 0, life: 0.45 }); var gain = Math.max(1, Math.round(d0.selfie)); money += gain; photoInc += gain; fx.push({ k: 'gain', x: e.x, y: e.y - 34, t: 0, life: 0.9, txt: '+' + gain }); sfx('turista_selfie', 350); sfx('moneta', 200); break; } }
+          if (d0.selfie && !e.seen[m.seed] && dm < CELL * 1.1 && (m.dirt || 0) < 1) { e.seen[m.seed] = 1; if (Math.random() < 0.7) { e.stopT = d0.selfie; spd = 0; fx.push({ k: 'cam', x: e.x, y: e.y - 26, t: 0, life: 0.45 }); var gain = Math.max(1, Math.round(d0.selfie * ECON)); money += gain; photoInc += gain; fx.push({ k: 'gain', x: e.x, y: e.y - 34, t: 0, life: 0.9, txt: '+' + gain }); sfx('turista_selfie', 350); sfx('moneta', 200); break; } }
           if (d0.panorama && dm < CELL * 1.9) spd *= d0.panorama;
         }
       }
@@ -2758,8 +2761,8 @@ var SND = (function () {
       e.d += e.speed * spd * dt; e.safe = !e.friend && e.d < SAFE_D;
       if (e.d >= PS[e.pi].total) {
         if (e.friend) {
-          e.dead = true; money += e.pay; tourPaid += e.pay; tourSaved++;
-          fx.push({ k: 'gain', x: Math.max(34, Math.min(e.x, W - 34)), y: e.y - 10, t: 0, life: 1, txt: '+' + e.pay, col: '#8fe3a5' }); sfx('moneta', 120);
+          e.dead = true; var pay = Math.round(e.pay * ECON); money += pay; tourPaid += pay; tourSaved++;
+          fx.push({ k: 'gain', x: Math.max(34, Math.min(e.x, W - 34)), y: e.y - 10, t: 0, life: 1, txt: '+' + pay, col: '#8fe3a5' }); sfx('moneta', 120);
           continue;
         }
         e.dead = true; lives -= d0.loss; sfx('decoro_perso', 200);
@@ -2951,7 +2954,7 @@ var SND = (function () {
       if (wave >= MAXW) { endGame(true); return; }
       nextWaveT = enemies.length ? 2 : 6;
       var wm = 'Wave ' + wave + ' repelled. ' + tourSaved + '/' + tourTotal + ' tourists arrived: +' + tourPaid + ' coins' + (tourLost ? ' (' + tourLost + ' lost)' : '');
-      if (tourTotal && !tourLost) { var bn = Math.round(tourPaid * 0.25); money += bn; wm += ', +' + bn + ' escort bonus'; }
+      if (tourTotal && !tourLost) { var bn = Math.round(tourPaid * 0.18); money += bn; wm += ', +' + bn + ' escort bonus'; }
       flash(wm + '.'); sfx('ondata_finita', 500);
     }
   }
