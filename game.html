@@ -2142,7 +2142,7 @@ var SND = (function () {
   var ECON = 0.7; /* all income -30% */
   function spHit(e, dmg, type, lv, stun) {
     if (e.dead || e.friend) return;
-    var bs = spBoss(e); if (SPVEH[e.kind] && type !== 'stornellatore') dmg *= 0.5; /* confetti, rice and pizza do not dent bodywork */
+    var bs = spBoss(e); if (SPVEH[e.kind] && type !== 'stornellatore' && type !== 'gladiatore') dmg *= 0.5; /* confetti, rice and pizza do not dent bodywork */
     hit(e, bs ? dmg * 0.5 : dmg, type, lv);
     /* special moves never freeze the hordes: no stop */
   }
