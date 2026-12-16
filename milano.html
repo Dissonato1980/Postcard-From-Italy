@@ -5813,13 +5813,38 @@ var SND = (function () {
       el.style.transform = 'scale(' + (1 + 0.1 * Math.sin(gclock * 8)) + ')';
     }
   }
+  /* ---- red flashing entrance marker on the screen edge (hidden entrance during a wave) ---- */
+  var spawnBox = null, spawnEls = [];
+  function goSpawn(i) { var v = vp(), q = PS[i] && PS[i].pts[0]; if (!q) return; atCover = false; view.tx = v.w / 2 - (q.x + EXT) * view.s; view.ty = v.h / 2 - (q.y + EXT) * view.s; applyView(); }
+  function spawnWarn() {
+    if (!spawnBox) { spawnBox = document.createElement('div'); spawnBox.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden'; stageEl.appendChild(spawnBox); }
+    var on = waveActive && spawnQueue.length > 0 && !over, v = vp(), i, el, p, cx, cy, dx, dy, k;
+    while (spawnEls.length < PS.length) {
+      i = spawnEls.length; el = document.createElement('div');
+      el.style.cssText = 'position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:12px;background:#e0302f;border:3px solid #fff;box-shadow:0 0 16px 6px rgba(224,48,47,0.8);color:#fff;font:900 22px/36px system-ui,sans-serif;text-align:center;pointer-events:auto;cursor:pointer;display:none;touch-action:manipulation';
+      el.textContent = '➤'; el.setAttribute('aria-label', 'Enemies enter from here: tap to go there');
+      (function (idx) { el.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); ev.preventDefault(); goSpawn(idx); }); })(i);
+      spawnBox.appendChild(el); spawnEls.push(el);
+    }
+    for (i = 0; i < spawnEls.length; i++) {
+      el = spawnEls[i];
+      if (!on || i >= PS.length) { el.style.display = 'none'; continue; }
+      p = stagePt(PS[i].pts[0].x, PS[i].pts[0].y);
+      if (p.x > 6 && p.x < v.w - 6 && p.y > 6 && p.y < v.h - 6) { el.style.display = 'none'; continue; }
+      cx = v.w / 2; cy = v.h / 2; dx = p.x - cx; dy = p.y - cy;
+      k = Math.min((v.w / 2 - 26) / Math.abs(dx || 1e-6), (v.h / 2 - 48) / Math.abs(dy || 1e-6));
+      el.style.display = 'block'; el.style.left = (cx + dx * k) + 'px'; el.style.top = (cy + dy * k + 10) + 'px';
+      el.style.opacity = (0.6 + 0.4 * Math.sin(gclock * 10)).toFixed(2);
+      el.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+    }
+  }
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!paused) gclock += dt;
     if (!over && !paused && !mqPortrait.matches) {
       for (var k = 0; k < gameSpeed && !over; k++) update(dt);
     }
     SND.crowd(sndOn && musGesture && !paused && !over && !!stage.crowd && !mqPortrait.matches);
-    draw(); tutDraw(); hud(); tutTick(); edgeArrows();
+    draw(); tutDraw(); hud(); tutTick(); edgeArrows(); spawnWarn();
     requestAnimationFrame(frame);
   }
   var qs = /[?&]stage=(\d+)/.exec(location.search), st0 = qs ? +qs[1] : 0;
