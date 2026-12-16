@@ -623,6 +623,8 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
       hint: 'Three roads reach San Siro from the top, the left and the right. They all cross the pitch and end in the goal of the Curva Sud. Build outside or right on the pitch!',
       rules: { money: 260, lives: 25, waves: 19, hpGrowth: 0.15, hpMul: 1.6, countMul: 1.2, tourMul: 0.4, speedMul: 1.2, gapMul: 0.95, tram: { from: 5, every: 4 } },
       paths: ssPaths, paint: paintSS, deco: [[0, 25]],
+      /* roads used by each wave (0 = A top, 1 = B right, 2 = C left): one road at a time for waves 1-3, then two at a time, all three only in the last two waves */
+      roads: function (n) { if (n <= 3) return [n - 1]; if (n > R.waves - 2) return [0, 1, 2]; return [[0, 1], [0, 2], [1, 2]][(n - 4) % 3]; },
       goals: [{ key: 'porta', name: 'Goal', c: 8, r: 23, w: 2, h: 1 }],
       trees: ssTrees(),
       blocks: ssBlocks(),
@@ -2426,7 +2428,7 @@ var SND = (function () {
   /* ---------- Stato ---------- */
   var money, lives, wave, waveActive, spawnQueue, spawnTimer, spawnGap, hpScale, nextWaveT = null;
   var towers, enemies, shots, fx, over, gameSpeed = 1, monuments, rubble, photoInc = 0;
-  var build = null, selected = null, selMon = null, hover = null, msgTimer = 0, lastHud = '', nextStage = false, spawnCount = 0;
+  var build = null, selected = null, selMon = null, hover = null, msgTimer = 0, lastHud = '', nextStage = false, spawnCount = 0, roadsOn = null;
 
   /* Stages 1 and 2 are always open; 3 and 4 open once both of them have been cleared. */
   function winsNow() { try { return JSON.parse(localStorage.getItem('pfi-wins') || '{}') || {}; } catch (e) { return {}; } }
@@ -2434,7 +2436,7 @@ var SND = (function () {
   var OPEN_ALL = true; /* TEMPORARY: every stage open for testers. Set to false to restore the unlock rules. */
   function stageOpen(i) { var w = winsNow(); return OPEN_ALL || testOn() || i < 2 || (i < 4 ? !!(w['4-0'] && w['4-1']) : !!(w['4-2'] && w['4-3'])); }
   function loadStage(i) {
-    stageIdx = i; stage = STAGES[i]; R = stage.rules; MAXW = R.waves;
+    stageIdx = i; stage = STAGES[i]; R = stage.rules; MAXW = R.waves; roadsOn = null;
     COLS = stage.cols; ROWS = stage.rows; W = COLS * CELL; H = ROWS * CELL;
     WV = W + 2 * EXT; HV = H + 2 * EXT; canvas.width = WV * SC; canvas.height = HV * SC;
     PS = (stage.paths ? stage.paths() : [stage.path()]).map(buildPath);
@@ -2744,7 +2746,7 @@ var SND = (function () {
     if (over || waveActive || wave >= MAXW) return;
     if (paused) setPaused(false);
     wave++; waveActive = true; nextWaveT = null; photoInc = 0; monuments.forEach(function (m) { m.lost = 0; }); tourTotal = 0; tourSaved = 0; tourLost = 0; tourPaid = 0;
-    spawnQueue = buildWave(wave); spawnTimer = 0.2;
+    spawnQueue = buildWave(wave); spawnTimer = 0.2; roadsOn = stage.roads ? stage.roads(wave) : null; if (roadsOn) spawnCount = 0;
     spawnGap = Math.max(0.35, (0.9 - wave * 0.03) * R.gapMul);
     if (pureKind(wave) === 'piccione') spawnGap = Math.max(0.3, spawnGap * 0.55); else if (pureKind(wave) === 'cinghiale') spawnGap = Math.max(0.35, spawnGap * 0.8);
     hpScale = 1 + (wave - 1) * R.hpGrowth;
@@ -2775,7 +2777,7 @@ var SND = (function () {
   }
   function drawGates() {}
   function spawn(en, dOff, piForce, laneForce, quiet) {
-    var d = ENEMIES[en.k][en.t - 1], pi = piForce != null ? piForce : spawnCount++ % PS.length;
+    var d = ENEMIES[en.k][en.t - 1], pi = piForce != null ? piForce : roadsOn ? roadsOn[spawnCount++ % roadsOn.length] : spawnCount++ % PS.length;
     var start = dOff != null ? dOff : (d.friend && gates[pi] ? gates[pi].d : 0);
     if (d.friend && dOff == null && gates[pi]) fx.push({ k: 'pop', x: gates[pi].x, y: gates[pi].y, t: 0, life: 0.4, color: '#ffffff' });
     var lane = laneForce != null ? laneForce : (en.t === 3 && !d.friend ? 0 : (spawnLane = -spawnLane));
@@ -5828,7 +5830,7 @@ var SND = (function () {
     }
     for (i = 0; i < spawnEls.length; i++) {
       el = spawnEls[i];
-      if (!on || i >= PS.length) { el.style.display = 'none'; continue; }
+      if (!on || i >= PS.length || (roadsOn && roadsOn.indexOf(i) < 0)) { el.style.display = 'none'; continue; }
       p = stagePt(PS[i].pts[0].x, PS[i].pts[0].y);
       if (p.x > 6 && p.x < v.w - 6 && p.y > 6 && p.y < v.h - 6) { el.style.display = 'none'; continue; }
       cx = v.w / 2; cy = v.h / 2; dx = p.x - cx; dy = p.y - cy;
