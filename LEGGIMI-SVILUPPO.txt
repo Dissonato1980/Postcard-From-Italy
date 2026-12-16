@@ -6,14 +6,20 @@ Regole di lavoro per tutte le conversazioni (Claude) che toccano il gioco
    Prima di cominciare: parti SEMPRE dall'ultima versione su GitHub, mai da uno zip vecchio.
    A fine lavoro: carica su GitHub e comunica il codice versione.
 
-2. UN FILE PER CITTA'
+2. UN FILE PER CITTA' + MOTORE CONDIVISO (da v102)
+   engine.js   = motore comune (ciclo di gioco, ondate, torri, audio, interfaccia)
+   engine.css  = stile comune
    game.html   = Roma      (conversazione "originale": Roma e Napoli)
    napoli.html = Napoli    (stessa conversazione)
-   milano.html = Milano    (conversazione Milano)
+   milano.html = Milano    (conversazione Milano; ancora col motore copiato dentro,
+                            passera' a engine.js dopo il rifacimento delle mappe)
+   Una citta' su engine.js contiene solo i suoi dati: quadri, mappe, torri, nemici,
+   disegni, musiche e gli "interruttori" della citta' (vedi testa di engine.js).
+   La pagina carica engine.js, poi definisce i dati, poi chiama pfiStart().
    Ogni altra citta' avra' il suo file e la sua conversazione.
    Ogni conversazione modifica SOLO il file della propria citta'.
 
-3. FILE CONDIVISI (index.html = menu, i18n.js = traduzioni, sw.js, audio/)
+3. FILE CONDIVISI (engine.js, engine.css, index.html = menu, i18n.js = traduzioni, sw.js, audio/)
    Li modifica una conversazione per volta. Chi li modifica avvisa le altre
    di ripartire dall'ultima versione su GitHub. Le nuove frasi del gioco vanno
    in inglese nel codice e le traduzioni in i18n.js.
@@ -32,11 +38,15 @@ Regole di lavoro per tutte le conversazioni (Claude) che toccano il gioco
    Controllo sintassi dello script principale, prova con anteprima, nessun
    errore in console.
 
-STATO (16 dic 2026): v101
+STATO (16 dic 2026): v102
+ - v102: Roma e Napoli girano sul motore condiviso engine.js + engine.css (nessun
+   cambiamento di gioco: verificato fotogramma per fotogramma col vecchio codice).
+   sw.js: engine.js/engine.css in cache; pagine e file di codice sempre dalla rete
+   quando c'e' connessione.
  - Roma e Napoli: bilanciamento rivisto (monete -30%, mosse speciali dimezzate
    sui veicoli tranne Pulcinella, orde piu' numerose nei primi due quadri).
  - Tutte le citta': lampeggiante rosso sul bordo verso l'ingresso nascosto
    durante le ondate (tocco = la mappa scorre li').
  - Da rifare: mappe San Siro e Duomo (Milano).
  - Da fare prima del lancio: OPEN_ALL=false (blocco quadri).
- - In programma: motore condiviso engine.js (una modifica vale per tutte le citta').
+ - In programma: Milano su engine.js (istruzioni da passare alla conversazione Milano).
