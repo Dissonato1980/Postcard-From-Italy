@@ -481,37 +481,81 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
 
   /* ---------- Milan: 5 vertical stages (18 columns): hordes enter from the TOP and leave at the BOTTOM ---------- */
   /* San Siro geometry (cell units): outer oval = stands, inner oval = pitch. The stadium is small: a wide buildable margin surrounds it. */
-  var SS = { cx: 9, cy: 12, hxo: 5.0, hyo: 7.9, rdo: 1.8, hxi: 4.0, hyi: 6.9, rdi: 1.1 };
+  var SS = { cx: 9, cy: 18, hxo: 4.0, hyo: 7.0, rdo: 1.0, hxi: 3.0, hyi: 6.0, rdi: 0.5 };
   /* rounded rectangle test (continuous cell coords): true when inside */
   function ssIn(x, y, hx, hy, rd) {
     var qx = Math.abs(x - SS.cx) - (hx - rd), qy = Math.abs(y - SS.cy) - (hy - rd);
     return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rd <= 0;
   }
-  var SS_PLATS = [[7, 7], [10, 7], [5, 9], [12, 9], [7, 15], [10, 15]];
+  var SS_PLATS = [];
+  /* little parks in the empty spaces (only painted on the ground: towers can stand on them) */
+  var SS_PARKS = [{ c: 2.15, r: 0.15, w: 15.7, h: 3.35, f: 1 }, { c: 15.15, r: 4.65, w: 2.7, h: 6.9, f: 0 }, { c: 0.15, r: 24.15, w: 17.7, h: 2.7, f: 0 }];
+  function ssPark(g, x, y, w, h, fountain, seed) {
+    var i, n, rnd = function (k) { var v = Math.sin(seed * 91.7 + k * 37.3) * 43758.5; return v - Math.floor(v); };
+    if (w < 10 || h < 10) return;
+    g.fillStyle = '#e4dcc8'; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); g.strokeStyle = '#b9ae92'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#9fcb7f'; g.beginPath(); g.roundRect(x + 7, y + 7, w - 14, h - 14, 10); g.fill(); g.strokeStyle = '#6f9e56'; g.lineWidth = 1.5; g.stroke();
+    g.save(); g.beginPath(); g.roundRect(x + 7, y + 7, w - 14, h - 14, 10); g.clip();
+    for (i = 0; i < w / 22; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(0,60,0,0.04)'; g.fillRect(x + i * 22, y, 22, h); }
+    /* gravel walkway winding through the lawn */
+    g.strokeStyle = '#efe5cc'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath();
+    if (w >= h) { g.moveTo(x, y + h * 0.55); g.bezierCurveTo(x + w * 0.3, y + h * 0.15, x + w * 0.6, y + h * 0.95, x + w, y + h * 0.45); }
+    else { g.moveTo(x + w * 0.5, y); g.bezierCurveTo(x + w * 0.1, y + h * 0.35, x + w * 0.9, y + h * 0.65, x + w * 0.5, y + h); }
+    g.stroke(); g.strokeStyle = 'rgba(150,130,90,0.35)'; g.lineWidth = 1.2; g.stroke();
+    g.restore();
+    if (fountain && w > 200) { var fx = x + w * 0.5, fy = y + h * 0.5; g.fillStyle = '#cfd6dc'; g.beginPath(); g.arc(fx, fy, 17, 0, TAU); g.fill(); g.strokeStyle = '#8b96a0'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#7fc3e8'; g.beginPath(); g.arc(fx, fy, 12, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.arc(fx, fy, 3.5, 0, TAU); g.fill(); }
+    /* benches and little trees along the border */
+    n = Math.max(2, Math.floor((w + h) / 90));
+    for (i = 0; i < n; i++) {
+      var tx = x + 16 + rnd(i) * (w - 32), ty = y + 16 + rnd(i + 50) * (h - 32);
+      if (i % 3 === 0) { g.fillStyle = '#8a5a36'; g.fillRect(tx - 9, ty - 2, 18, 4); g.fillStyle = '#5c3d26'; g.fillRect(tx - 8, ty + 2, 2, 4); g.fillRect(tx + 6, ty + 2, 2, 4); }
+      else { g.fillStyle = 'rgba(40,70,30,0.25)'; g.beginPath(); g.ellipse(tx + 2, ty + 7, 8, 3, 0, 0, TAU); g.fill(); g.fillStyle = '#6b4a2a'; g.fillRect(tx - 1.2, ty, 2.4, 7); g.fillStyle = i % 2 ? '#4f9a48' : '#5fae4e'; g.beginPath(); g.arc(tx, ty - 2, 8, 0, TAU); g.fill(); g.strokeStyle = '#2f6a2c'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.arc(tx - 2.5, ty - 4.5, 3, 0, TAU); g.fill(); }
+    }
+  }
+  /* narrow green strips on the left side: a tree-lined edge and two long flower beds between the roads */
+  var SS_STRIPS = [{ c: 0.1, r: 3.75, w: 0.8, h: 20.2, k: 'viale', skip: [[11.6, 13.4], [21.4, 23.6]] }, { c: 15.1, r: 13.95, w: 0.8, h: 7.1, k: 'aiuola' }, { c: 17.1, r: 13.6, w: 0.8, h: 10.4, k: 'aiuola' }];
+  function ssStrip(g, s0, PX) {
+    var x = s0.c * PX, y = s0.r * PX, w = s0.w * PX, h = s0.h * PX, i, n, yy, sk = s0.skip || [];
+    g.fillStyle = '#e4dcc8'; g.beginPath(); g.roundRect(x, y, w, h, 9); g.fill(); g.strokeStyle = '#b9ae92'; g.lineWidth = 1.8; g.stroke();
+    g.fillStyle = '#9fcb7f'; g.beginPath(); g.roundRect(x + 4, y + 4, w - 8, h - 8, 6); g.fill(); g.strokeStyle = '#6f9e56'; g.lineWidth = 1.2; g.stroke();
+    var bad = function (cy) { var r = cy / PX; return sk.some(function (q) { return r > q[0] && r < q[1]; }); };
+    if (s0.k === 'viale') {
+      g.strokeStyle = '#4e8a3e'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + w - 9, y + 10); g.lineTo(x + w - 9, y + h - 10); g.stroke();
+      n = Math.floor(h / (PX * 1.4));
+      for (i = 0; i <= n; i++) { yy = y + 18 + i * (h - 36) / Math.max(1, n); if (bad(yy)) continue;
+        g.fillStyle = 'rgba(40,70,30,0.25)'; g.beginPath(); g.ellipse(x + w / 2 + 2, yy + 8, 9, 3, 0, 0, TAU); g.fill();
+        g.fillStyle = '#6b4a2a'; g.fillRect(x + w / 2 - 1.3, yy, 2.6, 8); g.fillStyle = i % 2 ? '#4f9a48' : '#5fae4e'; g.beginPath(); g.arc(x + w / 2, yy - 2, 9, 0, TAU); g.fill(); g.strokeStyle = '#2f6a2c'; g.lineWidth = 1.2; g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.arc(x + w / 2 - 3, yy - 5, 3, 0, TAU); g.fill(); }
+    } else {
+      var FL = ['#e8423a', '#ffd23a', '#ffffff', '#e84a9a', '#f08a24'];
+      for (yy = y + 12; yy < y + h - 10; yy += 9) for (i = 0; i < 2; i++) { g.fillStyle = FL[(Math.floor(yy) + i * 3) % FL.length]; g.beginPath(); g.arc(x + w * (0.32 + i * 0.36) + ((yy * 7) % 5) - 2, yy, 2.4, 0, TAU); g.fill(); }
+      n = Math.floor(h / (PX * 1.6));
+      for (i = 0; i <= n; i++) { yy = y + 20 + i * (h - 40) / Math.max(1, n); g.fillStyle = '#4e8a3e'; g.beginPath(); g.arc(x + w / 2, yy, 8, 0, TAU); g.fill(); g.strokeStyle = '#2f6a2c'; g.lineWidth = 1.1; g.stroke(); g.fillStyle = 'rgba(255,255,255,0.2)'; g.beginPath(); g.arc(x + w / 2 - 2.5, yy - 2.5, 2.6, 0, TAU); g.fill(); }
+    }
+  }
+  var SS_DECOR = [{ k: 'tabellone', c: 14, r: 25, w: 3, h: 2 }, { k: 'panchina', c: 10, r: 19, w: 2, h: 1 }];
   /* the 11 ramp towers (cell-space centres; big ones at the corners) */
   var SS_TOWERS = [
-    { x: 4.3, y: 4.5, s: 1 }, { x: 13.7, y: 4.5, s: 1 }, { x: 4.3, y: 19.5, s: 1 }, { x: 13.7, y: 19.5, s: 1 },
-    { x: 4.35, y: 9.0, s: 0.62 }, { x: 4.35, y: 12.0, s: 0.62 }, { x: 4.35, y: 15.0, s: 0.62 },
-    { x: 13.65, y: 9.0, s: 0.62 }, { x: 13.65, y: 12.0, s: 0.62 }, { x: 13.65, y: 15.0, s: 0.62 },
-    { x: 9.0, y: 4.2, s: 0.62 }
+    { x: 4.0, y: 12.0, s: 1 }, { x: 14.0, y: 12.0, s: 1 }, { x: 4.0, y: 24.0, s: 1 }, { x: 14.0, y: 24.0, s: 1 },
+    { x: 6.5, y: 25.5, s: 0.62 }, { x: 11.5, y: 25.5, s: 0.62 }
   ];
   function ssIsPlat(c, r) { for (var i = 0; i < SS_PLATS.length; i++) if (SS_PLATS[i][0] === c && SS_PLATS[i][1] === r) return true; return false; }
+  /* roads drawn by the player on the map palette (16 Dec): A zigzags down from the top-left, B comes in from the right, C from the left; all three cross the pitch and end in the goal of the Curva Sud */
   var SSP = [
-    [[1,-1],[1,23],[7.5,23]],
-    [[16,-1],[16,23],[10.5,23]],
-    [[6,-1],[6,7],[9,10],[11,13],[11,18],[9.5,20],[9.5,24.6]],
-    [[11,-1],[11,7],[8,10],[6,13],[6,18],[8.5,20],[8.5,24.6]]
+    [[1,-1],[1,4],[14,4],[14,7],[1,7],[1,10],[8.5,10],[8.5,23.3]],
+    [[18,13],[16,13],[16,22],[14,22],[14,13],[11,13],[11,16],[8.5,16],[8.5,23.3]],
+    [[-1,22],[1,22],[1,13],[3,13],[3,22],[6,22],[6,14],[8.5,14],[8.5,23.3]]
   ];
-  function ssTrees() { return [[0, 0], [17, 0], [17, 24], [3, 1], [14, 1]]; }
+  function ssTrees() { return []; }
   function ssBlocks() {
     var out = [], c, r;
-    for (r = 0; r < 25; r++) for (c = 0; c < 18; c++) {
-      if (c >= 7 && c <= 10 && r >= 21) continue;
+    for (r = 0; r < 27; r++) for (c = 0; c < 18; c++) {
       if (ssIn(c + 0.5, r + 0.5, SS.hxo, SS.hyo, SS.rdo)) {
         if (!ssIn(c + 0.5, r + 0.5, SS.hxi, SS.hyi, SS.rdi)) out.push({ c: c, r: r, w: 1, h: 1, stand: 1 });
         /* the pitch is buildable (except under the roads) */
       }
     }
+    SS_DECOR.forEach(function (d) { out.push({ c: d.c, r: d.r, w: d.w, h: d.h, decor: 1 }); });
     SS_TOWERS.forEach(function (t) {
       var n = t.s >= 1 ? 2 : 1, c0 = Math.round(t.x - n / 2), r0 = Math.round(t.y - n / 2);
       out.push({ c: c0, r: r0, w: n, h: n, tower: 1 });
@@ -575,17 +619,25 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
       ]
     },
     {
-      id: 'sansiro', name: 'San Siro', diff: 'Very hard', cols: 18, rows: 25, crowd: true,
-      hint: 'Four roads come down to San Siro. Two cross the pitch, two run around it, and all meet in the tunnel. Build on the square outside or right on the pitch!',
-      rules: { money: 260, lives: 25, waves: 19, hpGrowth: 0.12, hpMul: 1.0, countMul: 1.0, tourMul: 0.4, speedMul: 1.1, gapMul: 0.95, tram: { from: 5, every: 4 } },
-      paths: ssPaths, paint: paintSS, deco: [[0, 24]],
-      goals: [{ key: 'tunnel', name: 'Locker Room Tunnel', c: 7, r: 22, w: 4, h: 3 }],
+      id: 'sansiro', name: 'San Siro', diff: 'Very hard', cols: 18, rows: 27, crowd: true, fans: true, deadPark: true,
+      hint: 'Three roads reach San Siro from the top, the left and the right. They all cross the pitch and end in the goal of the Curva Sud. Build outside or right on the pitch!',
+      rules: { money: 260, lives: 25, waves: 19, hpGrowth: 0.15, hpMul: 1.6, countMul: 1.2, tourMul: 0.4, speedMul: 1.2, gapMul: 0.95, tram: { from: 5, every: 4 } },
+      paths: ssPaths, paint: paintSS, deco: [[0, 25]],
+      goals: [{ key: 'porta', name: 'Goal', c: 8, r: 23, w: 2, h: 1 }],
       trees: ssTrees(),
       blocks: ssBlocks(),
       monuments: [
-        { key: 'tabellone', name: 'Scoreboard', c: 8, r: 5, w: 3, h: 2, hp: 300, reward: 80, penalty: 3 },
-        { key: 'panchina', name: 'Dugout', c: 8, r: 13, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
-        { key: 'porta', name: 'Goal', c: 8, r: 17, w: 2, h: 1, hp: 320, reward: 85, penalty: 3 }
+        { key: 'paninaro', name: 'Salamella', c: 3, r: 5, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Da Gino', c: 8, r: 5, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Bar Curva', c: 12, r: 5, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Porchetta', c: 2, r: 8, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Panino d\'Oro', c: 6, r: 8, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Da Rosy', c: 10, r: 8, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Il Paninaro', c: 13, r: 8, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Bar Sport', c: 15, r: 12, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Da Mario', c: 15, r: 23, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Salsiccia', c: 1, r: 12, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 },
+        { key: 'paninaro', name: 'Panino Doc', c: 0, r: 23, w: 2, h: 1, hp: 240, reward: 60, penalty: 2 }
       ]
     },
     {
@@ -620,7 +672,18 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
       polyPath([[10,1],[10,8],[4,8],[4,12],[8,12],[8,14]])()
     ];
   }
-  function ssPaths() { return SSP.map(function (p) { return polyPath(p)(); }); }
+  /* rounded corners: each bend becomes a short curve (radius about half a cell); the hordes follow it too */
+  function roundPts(pts, rad) {
+    var out = [pts[0]], i, j;
+    for (i = 1; i < pts.length - 1; i++) {
+      var a = pts[i - 1], b = pts[i], c = pts[i + 1], la = Math.hypot(a.x - b.x, a.y - b.y), lc = Math.hypot(c.x - b.x, c.y - b.y);
+      var ra = Math.min(rad, la / 2), rc = Math.min(rad, lc / 2);
+      var p1 = { x: b.x + (a.x - b.x) / la * ra, y: b.y + (a.y - b.y) / la * ra }, p2 = { x: b.x + (c.x - b.x) / lc * rc, y: b.y + (c.y - b.y) / lc * rc };
+      for (j = 0; j <= 8; j++) { var t = j / 8, u = 1 - t; out.push({ x: u * u * p1.x + 2 * u * t * b.x + t * t * p2.x, y: u * u * p1.y + 2 * u * t * b.y + t * t * p2.y }); }
+    }
+    out.push(pts[pts.length - 1]); return out;
+  }
+  function ssPaths() { return SSP.map(function (p) { return roundPts(polyPath(p)(), CELL * 0.62); }); }
   function duoPaths() {
     return [
       polyPath([[8,1],[8,3],[2.5,3],[2.5,10],[6,10],[6,13],[8,13],[8,14]])(),
@@ -778,6 +841,43 @@ var SPR = (function () {
     g.restore();
     if (Math.sin(t * 3) > 0.9) { fc(g, -2, -46, 3, 'rgba(255,255,255,0.95)', 0); fc(g, -2, -46, 5, 'rgba(255,255,255,0.35)', 0); }
   }
+  /* ---------- San Siro fans (they replace the tourists on that map): striped jersey, scarf, a panino in hand ---------- */
+  function fanBody(g, t, ph, A, B, big) {
+    var p = t * 5 + ph, bob = Math.abs(Math.sin(p)) * 1.2, sw = Math.sin(p) * 4, k = big ? 1 : 0.8, i;
+    g.save(); g.scale(k, k); g.translate(0, -bob);
+    ln(g, -2.5, -11, -2.5 + sw, -2, 3, '#2f3644'); ln(g, 3, -11, 3 - sw, -2, 3, '#2f3644');
+    fe(g, -1.5 + sw, -0.6, 3.8, 1.8, '#f4f4f4', 1.1); fe(g, 4 - sw, -0.6, 3.8, 1.8, '#f4f4f4', 1.1);
+    rr(g, -7, -15, 14, 6, 2, '#1c1c22');
+    rr(g, -7, -30, 14, 16, 3, A);
+    for (i = 0; i < 3; i++) fr(g, -5 + i * 4.6, -29.5, 2.3, 15, B, 0);
+    rr(g, -7, -30, 14, 16, 3, 'rgba(0,0,0,0)');
+    fc(g, 0, -36, 6.2, SKIN, 1.6); eye(g, 2.4, -36.4);
+    g.beginPath(); g.arc(1, -33.6, 2.4, 0.2, Math.PI - 0.2); O(g, 0.9); g.stroke();
+    g.beginPath(); g.arc(0, -37.5, 6.6, Math.PI, 0); g.closePath(); g.fillStyle = '#3a2a1e'; g.fill(); O(g, 1.2); g.stroke();
+    /* scarf: around the neck, one end flapping */
+    rr(g, -6.5, -31, 13, 3.6, 1.5, A, 1.1); fr(g, -2, -31, 3, 3.6, B, 0);
+    var fl = Math.sin(t * 9 + ph) * 2;
+    fp(g, [[-6, -30], [-11, -24 + fl], [-8, -22 + fl], [-3, -28]], A, 1.1); fr(g, -9.6, -24 + fl, 2.6, 1.6, B, 0);
+    /* arm up with the panino */
+    ln(g, 5, -26, 10, -33, 3, SKIN);
+    fe(g, 12, -35.5, 5.2, 2.6, '#e0a55a', 1.1); fr(g, 7.6, -36.2, 8.8, 1.4, '#b23a2a', 0); fr(g, 7.6, -35, 8.8, 0.9, '#7cb85a', 0);
+    g.restore();
+  }
+  function drawFanM(g, t) { shadow(g, 12); fanBody(g, t, 0, '#d6203a', '#111118', 1); }
+  function drawFanI(g, t) { shadow(g, 12); fanBody(g, t, 0, '#2a5fc0', '#111118', 1); }
+  function fanGroup(g, t, A, B, C, D) {
+    shadow(g, 26);
+    g.save(); g.translate(-15, 0); fanBody(g, t, 2.1, A, B, 0); g.restore();
+    g.save(); g.translate(13, 0); fanBody(g, t, 1.0, C, D, 0); g.restore();
+    g.save(); g.translate(-1, -2); fanBody(g, t, 0.4, A, B, 1); g.restore();
+    /* big flag waved by the middle one */
+    var w = Math.sin(t * 6) * 3;
+    ln(g, -8, -30, -8, -62, 1.6, '#8a6a46');
+    fp(g, [[-8, -62], [12, -60 + w], [12, -48 + w], [-8, -50]], A, 1.4);
+    fp(g, [[-8, -56], [12, -54 + w], [12, -51 + w], [-8, -53]], B, 0);
+  }
+  function drawFanGroupM(g, t) { fanGroup(g, t, '#d6203a', '#111118', '#d6203a', '#111118'); }
+  function drawFanGroupI(g, t) { fanGroup(g, t, '#2a5fc0', '#111118', '#2a5fc0', '#111118'); }
   function drawPullman(g, t) {
     var bob = Math.sin(t * 13) * 0.5, i, wx, hop;
     shadow(g, 36);
@@ -1351,6 +1451,8 @@ var SPR = (function () {
   }
   var DRAW = {
     turista: [drawTurista, drawComitiva, drawPullman],
+    fanM: [drawFanM, drawFanGroupM, drawPullman],
+    fanI: [drawFanI, drawFanGroupI, drawPullman],
     auto: [drawBiz1, drawBiz2, drawBiz3],
     piccione: [drawPig1, drawPig2, drawPig3],
     centurione: [drawModel1, drawModel2, drawModel3],
@@ -2357,8 +2459,9 @@ var SND = (function () {
         if (tx0[dk] || blocked[dk] || monCells[dk] || pathCells[dk]) continue;
         if (distToPath((dc + 0.5) * CELL, (dr2 + 0.5) * CELL) > maxR) extraT.push([dc, dr2]);
       }
-      if (extraT.length) stage.trees = stage.trees.concat(extraT);
+      if (extraT.length) { if (stage.deadPark) stage.deadCells = extraT; else stage.trees = stage.trees.concat(extraT); }
     }
+    if (stage.deadCells) stage.deadCells.forEach(function (q) { blocked[q[0] + ',' + q[1]] = true; });
     buildGates();
     if (stageIdx === STAGES.length - 1) Object.keys(BOSS_VOX).forEach(function (g2) { BOSS_VOX[g2].forEach(voxLoad); });
     if (window.__musApply) window.__musApply(false);
@@ -2650,7 +2753,7 @@ var SND = (function () {
     var boss = spawnQueue.some(function (q) { return q.t === 3 && q.k !== 'turista'; }), pure = pureKind(wave);
     var head = pure ? ('Incoming: ' + INTRO_NAME[pure]) : 'Everyone together';
     if (stageIdx === STAGES.length - 1 && wave === MAXW) { flash('FINAL WAVE: ' + BOSS_NAME + ' is coming!'); voxPlay(BOSS_VOX.enter); }
-    else flash('Wave ' + wave + ': ' + head + '. Protect the ' + tourTotal + ' tourists!' + (boss ? ' Watch out: a boss is coming!' : ''));
+    else flash('Wave ' + wave + ': ' + head + '. Protect the ' + tourTotal + (stage.fans ? ' fans!' : ' tourists!') + (boss ? ' Watch out: a boss is coming!' : ''));
     sfx('ondata_inizio', 500);
     if (boss || (stageIdx === STAGES.length - 1 && wave === MAXW)) setTimeout(function () { sfx('boss_arrivo', 500); }, 700);
   }
@@ -3304,7 +3407,7 @@ var SND = (function () {
       if (TOWER_HP) towers.forEach(function (t2) { if (t2.hp !== undefined && !(t2.faint > 0)) t2.hp = Math.min(t2.maxHp, t2.hp + t2.maxHp * 0.25); });
       if (wave >= MAXW) { endGame(true); return; }
       nextWaveT = enemies.length ? 2 : 6;
-      var wm = 'Wave ' + wave + ' repelled. ' + tourSaved + '/' + tourTotal + ' tourists arrived: +' + tourPaid + ' coins' + (tourLost ? ' (' + tourLost + ' lost)' : '');
+      var wm = 'Wave ' + wave + ' repelled. ' + tourSaved + '/' + tourTotal + (stage.fans ? ' fans arrived: +' : ' tourists arrived: +') + tourPaid + ' coins' + (tourLost ? ' (' + tourLost + ' lost)' : '');
       if (tourTotal && !tourLost) { var bn = Math.round(tourPaid * 0.25); money += bn; wm += ', +' + bn + ' escort bonus'; }
       flash(wm + '.'); sfx('ondata_finita', 500);
     }
@@ -3717,7 +3820,7 @@ var SND = (function () {
     } else if (selMon) {
       if (selMon.prot) {
         var dirty = (selMon.dirt || 0) > 0;
-        infoText.innerHTML = '<b>' + selMon.name + '</b> &middot; protected monument<br>' + (dirty ? 'Vandalized: ' + Math.round(selMon.dirt * 100) + '% covered. ' + (selMon.marked ? 'Garbage Collectors in range are cleaning it; tap again to release them.' : 'Only Garbage Collectors can clean it: they stop shooting meanwhile.') : 'Tourists love to photograph it: every photo pays you coins. Towers never shoot at it.');
+        infoText.innerHTML = '<b>' + selMon.name + '</b> &middot; ' + (stage.fans ? 'panini stand' : 'protected monument') + '<br>' + (dirty ? 'Vandalized: ' + Math.round(selMon.dirt * 100) + '% covered. ' + (selMon.marked ? 'Garbage Collectors in range are cleaning it; tap again to release them.' : 'Only Garbage Collectors can clean it: they stop shooting meanwhile.') : (stage.fans ? 'Fans stop here for a panino: every stop pays you coins. Towers never shoot at it.' : 'Tourists love to photograph it: every photo pays you coins. Towers never shoot at it.'));
         sellBtn.hidden = true; upBtn.hidden = !dirty;
         if (dirty) { upBtn.disabled = false; upBtn.textContent = selMon.marked ? 'Release towers' : 'Clean it'; }
       } else {
@@ -3799,7 +3902,7 @@ var SND = (function () {
           var nc = towers.filter(function (t) { return (t.type === 'netturbino') && distToRect(t.x, t.y, mo) <= stats(t).range; }).length;
           flash(nc ? 'Cleaning ' + mo.name + ' (' + nc + (nc === 1 ? ' tower' : ' towers') + ' in range). They won\'t shoot meanwhile.' : 'Only a Garbage Collector can clean it: build one near ' + mo.name + '.');
         } else flash('Towers released from ' + mo.name + '.');
-      } else flash(mo.name + ': protected monument. Tourists pay for photos of it.');
+      } else flash(mo.name + (stage.fans ? ': panini stand. Fans pay for a panino here.' : ': protected monument. Tourists pay for photos of it.'));
       sfx('click', 80); lastHud = ''; refreshInfo(); return;
     }
     var wasM = mo.marked; monuments.forEach(function (q) { q.marked = false; }); mo.marked = !wasM; selMon = mo; selected = null; build = null;
@@ -4256,7 +4359,7 @@ var SND = (function () {
     });
     // frecce di ingresso (una per percorso) e di uscita
     function chev(cx, cy, dir) { FP(g, dir > 0 ? [[cx - 5, cy - 8], [cx + 5, cy], [cx - 5, cy + 8]] : [[cx + 5, cy - 8], [cx - 5, cy], [cx + 5, cy + 8]], '#d6403a', 1.6); }
-    if (!stage.starts) PS.forEach(function (P) { for (var q = 0; q < 3; q++) chev(12 + q * 13, P.pts[0].y, 1); });
+    if (!stage.starts) PS.forEach(function (P) { var p0 = P.pts[0], dr = p0.x > W / 2 ? -1 : 1; for (var q = 0; q < 3; q++) chev(dr > 0 ? 12 + q * 13 : W - 12 - q * 13, p0.y, dr); });
     if (!o.noExit && !stage.goals) {
       var last = pts[pts.length - 1], prev = pts[pts.length - 2], dirEnd = last.x > prev.x ? 1 : -1;
       for (i = 0; i < 3; i++) chev((dirEnd > 0 ? W - 12 : 12) - dirEnd * i * 13, last.y, dirEnd);
@@ -4960,11 +5063,22 @@ var SND = (function () {
   function paintSS(g) {
     var PX = CELL, cx = SS.cx * PX, cy = SS.cy * PX;
     paintCommon(g, {
-      ground: '#d9dccb', tuft: false, joins: [null, null, null, null],
-      road: { fill: '#b9bcc4', specks: ['#9a9da8', '#dcdfe6'] },
-      pins: [{ pi: 0, f: 0.08, l: 'A' }, { pi: 1, f: 0.08, l: 'B' }, { pi: 2, f: 0.08, l: 'C' }, { pi: 3, f: 0.08, l: 'D' }],
+      ground: '#c4a578', tuft: false, joins: [null, null, null, null],
+      road: { fill: '#c3c6cd', specks: ['#a3a6b0', '#e4e6eb'] },
+      pins: [{ pi: 0, f: 0.03, l: 'A' }, { pi: 1, f: 0.03, l: 'B' }, { pi: 2, f: 0.03, l: 'C' }],
       before: function (g2) {
         var i, k, o = [SS.hxo * PX, SS.hyo * PX, SS.rdo * PX], n = [SS.hxi * PX, SS.hyi * PX, SS.rdi * PX];
+        /* packed earth everywhere there is no lawn: blotches, grit, pebbles and a few dry ruts */
+        var rnd9 = function (k) { var v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+        for (i = 0; i < 60; i++) { var bx = rnd9(i) * W, by = rnd9(i + 300) * H, br = 30 + rnd9(i + 600) * 70, gr = g2.createRadialGradient(bx, by, 0, bx, by, br); gr.addColorStop(0, i % 2 ? 'rgba(120,85,45,0.16)' : 'rgba(255,240,200,0.14)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g2.fillStyle = gr; g2.fillRect(bx - br, by - br, br * 2, br * 2); }
+        for (i = 0; i < 4200; i++) { var ax = rnd9(i + 1000) * W, ay = rnd9(i + 9000) * H, t9 = rnd9(i + 20000); g2.fillStyle = t9 < 0.45 ? 'rgba(95,65,35,0.28)' : t9 < 0.8 ? 'rgba(255,245,215,0.3)' : 'rgba(60,40,20,0.35)'; g2.fillRect(ax, ay, t9 < 0.9 ? 1.6 : 2.6, t9 < 0.9 ? 1.6 : 2.2); }
+        for (i = 0; i < 160; i++) { var px9 = rnd9(i + 40000) * W, py9 = rnd9(i + 41000) * H, pr9 = 1.5 + rnd9(i + 42000) * 2.6; g2.fillStyle = ['#a88a62', '#8f7452', '#d6c39e', '#b39a74'][i % 4]; g2.beginPath(); g2.ellipse(px9, py9, pr9 * 1.3, pr9, rnd9(i) * 3, 0, TAU); g2.fill(); g2.strokeStyle = 'rgba(70,50,30,0.45)'; g2.lineWidth = 0.8; g2.stroke(); }
+        g2.strokeStyle = 'rgba(110,80,45,0.18)'; g2.lineWidth = 3; g2.lineCap = 'round';
+        for (i = 0; i < 14; i++) { var rx = rnd9(i + 50000) * W, ry = rnd9(i + 51000) * H, ra = rnd9(i + 52000) * 6.28, rl = 40 + rnd9(i + 53000) * 70; for (var tr = -1; tr <= 1; tr += 2) { g2.beginPath(); g2.moveTo(rx + Math.sin(ra) * 5 * tr, ry - Math.cos(ra) * 5 * tr); g2.quadraticCurveTo(rx + Math.cos(ra) * rl / 2 + 8, ry + Math.sin(ra) * rl / 2 + 8, rx + Math.cos(ra) * rl + Math.sin(ra) * 5 * tr, ry + Math.sin(ra) * rl - Math.cos(ra) * 5 * tr); g2.stroke(); } }
+        SS_PARKS.forEach(function (pk, pi) { ssPark(g2, pk.c * PX, pk.r * PX, pk.w * PX, pk.h * PX, pk.f, pi + 1); });
+        SS_STRIPS.forEach(function (st) { ssStrip(g2, st, PX); });
+        /* cells too far from every road: denser little trees inside the parks */
+        (stage.deadCells || []).forEach(function (q, qi) { var tx = (q[0] + 0.5) * PX + ((qi * 7) % 9) - 4, ty = (q[1] + 0.5) * PX + ((qi * 5) % 9) - 4; g2.fillStyle = 'rgba(40,70,30,0.25)'; g2.beginPath(); g2.ellipse(tx + 2, ty + 9, 10, 3.5, 0, 0, TAU); g2.fill(); g2.fillStyle = '#6b4a2a'; g2.fillRect(tx - 1.5, ty, 3, 9); g2.fillStyle = qi % 2 ? '#4f9a48' : '#3f8a3c'; g2.beginPath(); g2.arc(tx, ty - 3, 11, 0, TAU); g2.fill(); g2.strokeStyle = '#2f6a2c'; g2.lineWidth = 1.3; g2.stroke(); g2.fillStyle = 'rgba(255,255,255,0.22)'; g2.beginPath(); g2.arc(tx - 3, ty - 6, 4, 0, TAU); g2.fill(); });
         g2.fillStyle = '#c9ccd6'; g2.beginPath(); rrPath(g2, cx, cy, o[0] + 10, o[1] + 10, o[2] + 8); g2.fill();
         g2.fillStyle = '#bfc4cf'; g2.beginPath(); rrPath(g2, cx, cy, o[0], o[1], o[2]); g2.fill(); g2.strokeStyle = '#6b7080'; g2.lineWidth = 4; g2.stroke();
         g2.fillStyle = '#8f95a8'; g2.beginPath(); rrPath(g2, cx, cy, n[0] + 7, n[1] + 7, n[2] + 5); g2.fill();
@@ -4997,6 +5111,7 @@ var SND = (function () {
         }
         g2.strokeStyle = '#a81f19'; g2.lineWidth = 4; g2.beginPath(); rrPath(g2, cx, cy, SS.hxo * PX + 4, SS.hyo * PX + 4, SS.rdo * PX + 4); g2.stroke();
         /* the 11 ramp towers, drawn from the top row to the bottom */
+        SS_DECOR.forEach(function (d) { var x0 = d.c * PX, y0 = d.r * PX, w = d.w * PX, h = d.h * PX; (MDM[d.k] || MDN[d.k])(g2, x0, y0, w, h, x0 + w / 2, y0 + h / 2); });
         SS_TOWERS.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (t) { ssTower(g2, t.x * PX, t.y * PX, t.s); });
       }
     });
@@ -5102,6 +5217,21 @@ var SND = (function () {
       FR(g, x0 + w / 2 - 3, y0 + h * 0.6, 6, h * 0.34, '#5c6579', 1.2); FR(g, x0 + w * 0.2, y0 + h * 0.62, w * 0.6, 5, '#5c6579', 1);
       FR(g, x0 + 5, y0 + 6, w - 10, h * 0.56, '#232a36', 2.2); FR(g, x0 + 9, y0 + 10, w - 18, h * 0.56 - 8, '#0e1a2c', 0);
       g.fillStyle = '#ffd45a'; g.font = '700 13px "DM Sans", sans-serif'; g.textAlign = 'center'; g.fillText('MIL  1 - 1', cx, y0 + h * 0.34 + 4); g.fillStyle = '#e0443a'; g.fillRect(x0 + 14, y0 + h * 0.46, (w - 28) / 2, 2); g.fillStyle = '#2a4fa0'; g.fillRect(cx, y0 + h * 0.46, (w - 28) / 2, 2);
+    },
+    paninaro: function (g, x0, y0, w, h, cx, cy) {
+      var P = [['#e8423a', '#ffd23a'], ['#2f8fd8', '#ffffff'], ['#f08a24', '#7a3fb0'], ['#3fae5a', '#ffe14a'], ['#e84a9a', '#ffffff'], ['#7a3fb0', '#ffd23a'], ['#16a6a0', '#ff6a3a']], q = P[Math.abs(Math.round(x0 / 10 + y0 / 7)) % P.length], i, sx = 12, n;
+      g.fillStyle = 'rgba(60,40,20,0.2)'; g.beginPath(); g.ellipse(cx, y0 + h - 4, w * 0.46, 5, 0, 0, TAU); g.fill();
+      FR(g, x0 + 6, y0 + h * 0.3, w - 12, h * 0.55, '#f7f2e6', 2);
+      FR(g, x0 + 10, y0 + h * 0.42, w - 30, h * 0.22, '#3a2a22', 1.2);
+      FR(g, x0 + 9, y0 + h * 0.62, w - 28, 4, '#c9b38a', 1);
+      n = Math.max(4, Math.round((w - 8) / sx));
+      for (i = 0; i < n; i++) { g.fillStyle = i % 2 ? q[1] : q[0]; g.beginPath(); g.moveTo(x0 + 4 + i * (w - 8) / n, y0 + h * 0.18); g.lineTo(x0 + 4 + (i + 1) * (w - 8) / n, y0 + h * 0.18); g.lineTo(x0 + 4 + (i + 1) * (w - 8) / n, y0 + h * 0.34); g.quadraticCurveTo(x0 + 4 + (i + 0.5) * (w - 8) / n, y0 + h * 0.42, x0 + 4 + i * (w - 8) / n, y0 + h * 0.34); g.closePath(); g.fill(); }
+      g.strokeStyle = OUT; g.lineWidth = 1.6; g.strokeRect(x0 + 4, y0 + h * 0.18, w - 8, h * 0.16);
+      FR(g, x0 + w * 0.3, y0 + 2, w * 0.4, h * 0.16, q[0], 1.4); g.fillStyle = q[1]; g.font = '700 8px "DM Sans", sans-serif'; g.textAlign = 'center'; g.fillText('PANINI', cx, y0 + 2 + h * 0.13);
+      FC(g, x0 + 16, y0 + h * 0.88, 4.5, '#2b2b2b', 1.2); FC(g, x0 + w - 16, y0 + h * 0.88, 4.5, '#2b2b2b', 1.2);
+      FR(g, x0 + w - 20, y0 + h * 0.42, 10, h * 0.3, '#9ac4dc', 1.2);
+      var tt = (typeof gclock === 'number' ? gclock : 0) + x0 * 0.01; g.fillStyle = 'rgba(230,230,230,0.55)';
+      for (i = 0; i < 3; i++) { var fy = ((tt * 14 + i * 9) % 26); g.beginPath(); g.arc(x0 + 18 + Math.sin(tt * 2 + i) * 3, y0 + h * 0.2 - fy, 3 + fy * 0.12, 0, TAU); g.fill(); }
     },
     tunnel: function (g, x0, y0, w, h, cx) {
       FR(g, x0 + 2, y0 + 4, w - 4, h - 4, '#8f95a8', 2.4); arch(g, cx - 22, y0 + h - 2, 44, 24, '#2b2b38', 2.2);
@@ -5465,10 +5595,10 @@ var SND = (function () {
       g.beginPath(); g.ellipse(e.x, e.y + hh * 0.45 + 1, e.r * SH + 3, 4.5, 0, 0, TAU); g.fill(); g.stroke();
     }
     g.save(); g.translate(e.x, e.y + hh * 0.45); g.scale(d.gs * SH * e.face, d.gs * SH); if (e.safe && !e.demo) g.globalAlpha = 0.5;
-    SPR.draw[e.kind][e.tier - 1](g, gclock + e.ph);
+    (stage.fans && e.kind === 'turista' ? SPR.draw[(Math.floor(e.ph * 1000) % 2) ? 'fanI' : 'fanM'] : SPR.draw[e.kind])[e.tier - 1](g, gclock + e.ph);
     g.restore();
     if (e.slowT > 0 && !e.safe) { g.strokeStyle = '#3b9ad9'; g.lineWidth = 2; g.beginPath(); g.arc(e.x, e.y, e.r + 4, 0, TAU); g.stroke(); }
-    if (e.stopT > 0.05 && e.tier < 3 && d.selfie) { g.fillStyle = 'rgba(255,255,255,0.9)'; g.font = '400 13px Bangers, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('CLICK!', e.x, e.y - hh * 0.55 - 8); }
+    if (e.stopT > 0.05 && e.tier < 3 && d.selfie) { g.fillStyle = 'rgba(255,255,255,0.9)'; g.font = '400 13px Bangers, Impact, sans-serif'; g.textAlign = 'center'; g.fillText(stage.fans ? 'GNAM!' : 'CLICK!', e.x, e.y - hh * 0.55 - 8); }
     if (e.sprayM && e.stopT > 0.05) { var sp = ['#e83f8f', '#27c4e8', '#f2d21b'][Math.floor(gclock * 8) % 3]; g.fillStyle = sp; g.globalAlpha = 0.65; for (var si = 0; si < 3; si++) { g.beginPath(); g.arc(e.x + e.face * (13 + si * 5), e.y - hh * 0.2 + (si - 1) * 3, 2.6 + si, 0, TAU); g.fill(); } g.globalAlpha = 1; }
     if (e.friend && gclock - (e.attacked || -9) < 0.6) { g.fillStyle = '#e0302f'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.font = '700 16px "DM Sans", sans-serif'; g.textAlign = 'center'; g.strokeText('!', e.x + e.r, e.y - hh * 0.55 - 12); g.fillText('!', e.x + e.r, e.y - hh * 0.55 - 12); }
     if (e.kind === 'superboss') {
