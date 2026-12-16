@@ -621,7 +621,7 @@ header, .stages, .help, .pc-note, .pc-stamps, .pc-title, #fsBtn, .postmark, .sho
     {
       id: 'sansiro', name: 'San Siro', diff: 'Very hard', cols: 18, rows: 27, crowd: true, fans: true, deadPark: true,
       hint: 'Three roads reach San Siro from the top, the left and the right. They all cross the pitch and end in the goal of the Curva Sud. Build outside or right on the pitch!',
-      rules: { money: 260, lives: 25, waves: 19, hpGrowth: 0.15, hpMul: 1.6, countMul: 1.2, tourMul: 0.4, speedMul: 1.2, gapMul: 0.95, tram: { from: 5, every: 4 } },
+      rules: { money: 300, lives: 25, waves: 19, hpGrowth: 0.15, hpMul: 1.45, ease: 5, countMul: 1.2, tourMul: 0.4, speedMul: 1.2, gapMul: 0.95, tram: { from: 5, every: 4 } },
       paths: ssPaths, paint: paintSS, deco: [[0, 25]],
       /* roads used by each wave (0 = A top, 1 = B right, 2 = C left): one road at a time for waves 1-3, then two at a time, all three only in the last two waves */
       roads: function (n) { if (n <= 3) return [n - 1]; if (n > R.waves - 2) return [0, 1, 2]; return [[0, 1], [0, 2], [1, 2]][(n - 4) % 3]; },
@@ -2031,15 +2031,17 @@ var SPRT = (function () {
     g.fillStyle = c.b; g.beginPath(); g.arc(0, -35.4, 6.8, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill(); O(g, 1.1); g.stroke();
     ln(g, -2, -36.8, 2, -36.8, 1, c.a);
     fe(g, 0, -29.6, 2.4, 1.6, '#7a3a2a', 0.7);
-    /* arm raised with flag */
-    g.save(); g.translate(8, -22); g.rotate(-0.3 + wv - kick * 0.4); g.translate(-8, 22);
-    ln(g, 6, -22, 13, -35, 3.2, SKIN);
-    var fh = l === 1 ? 20 : l === 2 ? 26 : 32;
-    ln(g, 13, -33, 15, -33 - fh, 2, '#6b5a45');
-    var wv2 = Math.sin(t * 7) * 2.4;
-    fp(g, [[15, -33 - fh], [15, -33 - fh + 13], [15 + 18, -33 - fh + 10 + wv2], [15 + 18, -33 - fh + 1 + wv2]], c.a, 1.3);
-    fp(g, [[15, -33 - fh + 4], [15, -33 - fh + 9], [15 + 18, -33 - fh + 7 + wv2], [15 + 18, -33 - fh + 2 + wv2]], c.b, 0.7);
-    fc(g, 16, -34.5, 2.2, SKIN, 1);
+    /* sciarpata: both arms up, the team scarf stretched above the head; it swings when he attacks */
+    var sw2 = l === 1 ? 13 : l === 2 ? 15 : 17, sy = -47 - kick * 4, sb = Math.sin(t * 6) * 1.6, tw = kick * 0.5;
+    g.save(); g.translate(0, sy); g.rotate(wv * 0.5 + tw * Math.sin(t * 30));
+    ln(g, -7, -22 - sy, -sw2 + 2, 2, 3.2, SKIN); ln(g, 7, -22 - sy, sw2 - 2, 2, 3.2, SKIN);
+    var SN = 8, sx0 = -sw2, sw3 = sw2 * 2 / SN, si2;
+    for (si2 = 0; si2 < SN; si2++) {
+      var y0 = Math.sin(si2 * 0.9 + t * 7) * 1.4 + sb * 0.3, y1 = Math.sin((si2 + 1) * 0.9 + t * 7) * 1.4 + sb * 0.3;
+      fp(g, [[sx0 + si2 * sw3, y0 - 3], [sx0 + (si2 + 1) * sw3 + 0.4, y1 - 3], [sx0 + (si2 + 1) * sw3 + 0.4, y1 + 3], [sx0 + si2 * sw3, y0 + 3]], si2 % 2 ? c.scarfB : c.scarfA, 0);
+    }
+    g.strokeStyle = OUT; g.lineWidth = 1.1; g.beginPath(); for (si2 = 0; si2 <= SN; si2++) { var yy = Math.sin(si2 * 0.9 + t * 7) * 1.4 + sb * 0.3 - 3; si2 ? g.lineTo(sx0 + si2 * sw3, yy) : g.moveTo(sx0, yy); } for (si2 = SN; si2 >= 0; si2--) { var yz = Math.sin(si2 * 0.9 + t * 7) * 1.4 + sb * 0.3 + 3; g.lineTo(sx0 + si2 * sw3, yz); } g.closePath(); g.stroke();
+    [-1, 1].forEach(function (sd) { var ex = sd * sw2; for (var fq = 0; fq < 3; fq++) ln(g, ex + sd * 0.5, -2 + fq * 2, ex + sd * (4 + Math.sin(t * 9 + fq) * 1), -1 + fq * 2.4, 1, '#ffffff'); fc(g, ex - sd * 1.5, 0, 2.2, SKIN, 1); });
     g.restore();
     if (l >= 2) { g.save(); g.translate(-10, -18); fp(g, [[0, 0], [10, -4], [10, 4]], '#d9d9df', 1.2); rr(g, -4, -3, 5, 6, 1.6, '#25252f', 1); g.restore(); }
     if (l === 3) {
@@ -2404,17 +2406,17 @@ var SND = (function () {
                   lv: ['Neighborhood Cop', 'Cop with Baton', 'Commander on the Podium'], special: 'Commander: the strongest slowdown on the road.' },
     netturbino: { name: 'Nonna', cost: 120, range: 90, dmg: 4, rate: 1.2, speed: 330, color: '#8a6aa8', trash: true, desc: 'Heals the towers around her and wakes up the fainted ones faster. Throws panettone crumbs for a little damage, also at flyers',
                   lv: ['Nonna', 'Nonna with Panettone', 'Matriarch'], special: 'Panettone for everyone: heals all towers and revives the fainted.' },
-    stornellatore: { name: 'Milan Fan', cost: 180, range: 130, dmg: 36, rate: 0.55, speed: 0, color: '#d6203a', line: true, desc: 'Kicks a ball that bounces at random along the road. Heavy damage, ground enemies only. Hates the Inter fan: if they stand close they hurt each other',
+    stornellatore: { name: 'Milan Fan', cost: 180, range: 130, dmg: 36, rate: 0.55, speed: 0, color: '#d6203a', line: true, desc: 'Swings the team scarf: a wave of scarves hits every enemy in front of him, pigeons too. Heavy damage. Hates the Inter fan: if they stand close they hurt each other',
                   lv: ['Curva Sud Kid', 'Ultras', 'Capo Ultras'], special: 'Chorus: nearby towers fire 30% faster for a while. Both fans together: Derby della Madonnina!' },
     tassista:   { name: 'Taxi Driver', cost: 140, range: 125, dmg: 30, rate: 0.8, speed: 520, color: '#e8b84a', desc: 'Blasts his horn from afar: one target at a time, heavy damage. Strong against armored businessmen and the tram, and models cannot dodge a honk. Can hit flyers',
                   lv: ['Taxi Driver', 'Veteran Cabbie', 'King of the Ring Road'], special: 'Night Ride: a taxi races back along the road and runs over every ground enemy.' },
-    tifoso2:    { name: 'Inter Fan', cost: 180, range: 130, dmg: 36, rate: 0.55, speed: 0, color: '#2a5fc0', line: true, desc: 'Kicks a ball that bounces at random along the road. Heavy damage, ground enemies only. Hates the Milan fan: if they stand close they hurt each other',
+    tifoso2:    { name: 'Inter Fan', cost: 180, range: 130, dmg: 36, rate: 0.55, speed: 0, color: '#2a5fc0', line: true, desc: 'Swings the team scarf: a wave of scarves hits every enemy in front of him, pigeons too. Heavy damage. Hates the Milan fan: if they stand close they hurt each other',
                   lv: ['Curva Nord Kid', 'Ultras', 'Capo Ultras'], special: 'Chorus: nearby towers fire 30% faster for a while. Both fans together: Derby della Madonnina!' }
   };
   var ORDER = ['suppli', 'gladiatore', 'vigile', 'netturbino', 'stornellatore', 'tassista'];
   /* sprite index of every tower type (tifoso2 is not in the wheel: the fan slot picks Milan or Inter at random) */
   var DRAWIX = { suppli: 0, gladiatore: 1, vigile: 2, netturbino: 3, stornellatore: 4, tifoso2: 5, tassista: 6 };
-  var FAN = { name: 'Fan', desc: 'Milan or Inter? You find out only when you build: the team is picked at random. Kicks a ball that bounces along the road; two rival fans close together hurt each other, but their chorus can start the Derby della Madonnina' };
+  var FAN = { name: 'Fan', desc: 'Milan or Inter? You find out only when you build: the team is picked at random. Swings the team scarf and hits every enemy in front of him; two rival fans close together hurt each other, but their chorus can start the Derby della Madonnina' };
   function fanPick(key) { if (key !== 'stornellatore') return key; var k2 = Math.random() < 0.5 ? 'stornellatore' : 'tifoso2'; flash(k2 === 'tifoso2' ? 'An Inter fan!' : 'A Milan fan!'); return k2; }
   function isFan(k) { return k === 'stornellatore' || k === 'tifoso2'; }
   var SLOWMUL = [0.75, 0.65, 0.55];
@@ -2711,6 +2713,7 @@ var SND = (function () {
     T.forEach(function (q, i) { out.splice(i === 0 ? Math.min(3, out.length) : Math.floor(Math.random() * lim), 0, q); });
     return out;
   }
+  function easeAt(n) { return R.ease && n <= R.ease ? 0.65 + 0.35 * (n - 1) / R.ease : 1; }
   function buildWave(n) {
     if (stageIdx === STAGES.length - 1 && n === MAXW) return [{ k: 'superboss', t: 3 }];
     var H = [], T = [], k, roll, pure = pureKind(n), ms = mixStart();
@@ -2732,6 +2735,9 @@ var SND = (function () {
         H.push({ k: kind, t: tier });
       }
     }
+    /* early-wave easing (rules.ease): the first waves bring fewer enemies, from 65% up to 100% after wave 'ease' */
+    var ef = easeAt(n);
+    if (ef < 1) { var keep = Math.max(1, Math.round(H.length * ef)), tries = 0; while (H.length > keep && tries++ < 400) { var ri = Math.floor(Math.random() * H.length); if (H[ri].t !== 3) H.splice(ri, 1); } }
     if (monuments.some(function (m) { return m.prot && !m.dead; }) && n >= 3) {
       var nW = Math.min(4, 1 + Math.floor((n - 3) / 2));
       for (k = 0; k < nW; k++) H.push({ k: 'writer', t: L > 9 && Math.random() < 0.5 ? 2 : 1 });
@@ -2782,7 +2788,7 @@ var SND = (function () {
     if (d.friend && dOff == null && gates[pi]) fx.push({ k: 'pop', x: gates[pi].x, y: gates[pi].y, t: 0, life: 0.4, color: '#ffffff' });
     var lane = laneForce != null ? laneForce : (en.t === 3 && !d.friend ? 0 : (spawnLane = -spawnLane));
     if (dOff == null && !quiet && en.k === 'piccione') sfx(en.t === 1 ? 'piccione_tubare' : 'gabbiano_verso', 900);
-    var sc = d.friend ? 1 : en.t === 1 ? hpScale : 1 + (hpScale - 1) * 0.5, hp = Math.round(d.hp * sc * (d.friend ? 1 : (R.hpMul || 1) * 1.12));
+    var sc = d.friend ? 1 : en.t === 1 ? hpScale : 1 + (hpScale - 1) * 0.5, hp = Math.round(d.hp * sc * (d.friend ? 1 : (R.hpMul || 1) * 1.12 * easeAt(wave)));
     enemies.push({
       kind: en.k, tier: en.t, def: d, friend: !!d.friend, pay: d.pay || 0, atk: (ATK[en.k] || 0) * ATKT[en.t - 1], hp: hp, max: hp, speed: d.speed * (d.friend ? 1 : R.speedMul * Math.min(1, 0.72 + wave * 0.04)), reward: Math.max(1, Math.round(d.reward * (en.k === 'piccione' && en.t === 1 ? 1 : 1.4) * 0.75)), r: d.r, hitR: d.r * 0.5,
       color: ECOL[en.k], d: start, pi: pi, x: PS[pi].pts[0].x, y: PS[pi].pts[0].y, slowT: 0, stopT: 0, boostT: 0, boostMul: 1, safe: !d.friend,
@@ -3282,21 +3288,17 @@ var SND = (function () {
         if (t.cd <= 0) {
           t.cd = 1 / s.rate; t.n = (t.n || 0) + 1; t.fireT = gclock;
           if (isFan(t.type) && !best.isMon) {
-            var big = t.level >= 3 && t.n % 5 === 0, nb = t.level >= 3 ? 4 : t.level === 2 ? 3 : 2, bpts = [{ x: t.x, y: t.y }], bq, bk, bp, bpi, bd, prv = null;
-            for (bq = 0; bq < nb; bq++) {
-              var got = null;
-              for (bk = 0; bk < 40 && !got; bk++) {
-                bpi = Math.floor(Math.random() * PS.length); bd = Math.random() * PS[bpi].total; bp = posAt(bd, bpi);
-                if (bp.x < 0 || bp.y < 0 || bp.x > W || bp.y > H) continue;
-                if (Math.hypot(bp.x - t.x, bp.y - t.y) > s.range * 1.05) continue;
-                if (prv && Math.hypot(bp.x - prv.x, bp.y - prv.y) > 120) continue;
-                got = { x: bp.x + (Math.random() - 0.5) * 14, y: bp.y + (Math.random() - 0.5) * 14 };
-              }
-              if (!got) got = prv ? { x: prv.x, y: prv.y } : { x: best.x, y: best.y };
-              bpts.push(got); prv = got;
+            /* sciarpata: the fan swings the team scarf and a fan-shaped wave of scarves hits every enemy (flying too) in front of him; no slowdown */
+            var big = t.level >= 3 && t.n % 5 === 0, sR = s.range * (big ? 1.15 : 1), sH = big ? 1.0 : 0.45 + 0.1 * t.level, sD = s.dmg * 1.8 * (big ? 2 : 1), sA = t.angle, sdx, sdy, sdd, sda;
+            for (j = 0; j < enemies.length; j++) {
+              e = enemies[j];
+              if (e.dead || e.friend || e.x < 0 || e.safe) continue;
+              sdx = e.x - t.x; sdy = e.y - t.y; sdd = Math.hypot(sdx, sdy); if (sdd > sR + e.r * 0.5) continue;
+              sda = Math.abs(((Math.atan2(sdy, sdx) - sA) % TAU + TAU * 1.5) % TAU - Math.PI);
+              if (sda <= sH || sdd < 26) hit(e, sD, 'stornellatore', t.level);
             }
             sfx(big ? 'do_di_petto' : 'stornello_nota', 120);
-            balls.push({ pts: bpts, seg: 0, u: 0, dur: 0.46, dmg: s.dmg * 1.8 * (big ? 2 : 1), rad: big ? 54 : 40, big: big, lvl: t.level });
+            fx.push({ k: 'scarf', x: t.x, y: t.y, ang: sA, rad: sR, half: sH, t: 0, life: big ? 0.55 : 0.42, big: big, a: t.type === 'tifoso2' ? '#2a5fc0' : '#d6203a', b: '#15151c', seed: Math.random() * 9 });
           } else if (t.type === 'gladiatore' && !best.isMon) {
             sfxFire(t.type, false);
             for (j = 0; j < enemies.length; j++) {
@@ -5686,6 +5688,22 @@ var SND = (function () {
         });
       } else if (f.k === 'ring') { g.strokeStyle = f.color; g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, f.rad * (0.3 + 0.7 * p), 0, TAU); g.stroke(); }
       else if (f.k === 'slash') { g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 5; g.lineCap = 'round'; var a0 = f.ang - 1.5; g.beginPath(); g.arc(f.x, f.y, f.rad * 0.82, a0, a0 + 3.0 * Math.min(1, p * 1.7)); g.stroke(); g.strokeStyle = 'rgba(210,63,54,0.8)'; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, f.rad * 0.68, a0 + 0.2, a0 + 0.2 + 2.6 * Math.min(1, p * 1.7)); g.stroke(); }
+      else if (f.k === 'scarf') {
+        /* a fan of striped scarves sweeping out from the fan, in the team colours */
+        var sp = Math.min(1, p * 1.5), sr = f.rad * (0.25 + 0.75 * sp), sn = f.big ? 9 : 5, si, sa3, sw = Math.sin(p * 20 + f.seed) * 0.06;
+        g.fillStyle = f.a; g.globalAlpha = (1 - p) * 0.16; g.beginPath(); g.moveTo(f.x, f.y); g.arc(f.x, f.y, sr, f.ang - f.half, f.ang + f.half); g.closePath(); g.fill();
+        g.globalAlpha = 1 - p * p;
+        for (si = 0; si < sn; si++) {
+          sa3 = f.ang - f.half + (si + 0.5) / sn * f.half * 2 + sw * (si % 2 ? 1 : -1);
+          g.save(); g.translate(f.x + Math.cos(sa3) * sr * 0.82, f.y + Math.sin(sa3) * sr * 0.82); g.rotate(sa3 + Math.PI / 2 + Math.sin(p * 14 + si) * 0.25);
+          var sl = f.big ? 26 : 20, sh2 = f.big ? 7 : 5.5;
+          g.fillStyle = f.a; g.fillRect(-sl / 2, -sh2 / 2, sl, sh2);
+          g.fillStyle = f.b; for (var sk2 = 0; sk2 < 3; sk2++) g.fillRect(-sl / 2 + sl * (0.2 + sk2 * 0.27), -sh2 / 2, sl * 0.12, sh2);
+          g.fillStyle = '#ffffff'; g.fillRect(-sl / 2 - 3, -sh2 / 2, 3, sh2); g.fillRect(sl / 2, -sh2 / 2, 3, sh2);
+          g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 0.8; g.strokeRect(-sl / 2, -sh2 / 2, sl, sh2);
+          g.restore();
+        }
+      }
       else if (f.k === 'wave') {
         var ca2 = Math.cos(f.ang), sa2 = Math.sin(f.ang), nn = Math.max(4, Math.floor(f.len / 20)), q2, al2, of2, nx2, ny2;
         g.fillStyle = f.big ? 'rgba(80,170,230,0.26)' : 'rgba(80,170,230,0.14)'; g.save(); g.translate(f.x, f.y); g.rotate(f.ang); g.fillRect(8, -f.wid / 2, f.len - 8, f.wid); g.restore();
